@@ -3,7 +3,7 @@
   --ground:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --line:#dde3e9;
   --accent:#2456a6; --accent-soft:#e6eefb;
   --good:#1d7a4f; --good-soft:#e3f3ea; --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#a3342c; --bad-soft:#f8e4e2;
-  --idle:#6b7785; --idle-soft:#eceff2;
+  --idle:#58636f; --idle-soft:#eceff2;
   --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
@@ -32,6 +32,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .funnel div{background:var(--surface);padding:12px 14px}
 .funnel b{display:block;font:500 26px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.funnel .rate{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;background:var(--good-soft)}
+.funnel .rate b{color:var(--good)}
 .funnel span{font-size:13px;color:var(--muted)}
 .funnel .zero b{color:var(--line)}
 .deck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

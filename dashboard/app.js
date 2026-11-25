@@ -10,6 +10,7 @@ const roles = allRoles.filter(r => r.track !== "contract");
 const contracts = allRoles.filter(r => r.track === "contract");
 const ORDER = {offer:0,final:1,interviewing:2,"recruiter-screen":3,applied:4,shortlisted:5,sourced:7,passed:8,rejected:9,withdrawn:9,declined:9};
 [roles, contracts].forEach(L => L.sort((a, b) => (ORDER[a.stage] ?? 7) - (ORDER[b.stage] ?? 7) || b.fit - a.fit));
+const stageLabel = s => ({rejected: "not moving forward", "recruiter-screen": "recruiter screen"}[s] || s);
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
 
 if ($("stamp")) $("stamp").textContent = "Updated " + TODAY;
@@ -23,6 +24,11 @@ if ($("funnel")) {
     const n = roles.filter(r => r.stage === k || (k === "interviewing" && ["recruiter-screen","interviewing","final"].includes(r.stage))).length;
     return `<div class="${n ? "" : "zero"}"><b>${n}</b><span>${l}</span></div>`;
   }).join("");
+  const Fl = D.flow || {};
+  if (Fl.applied > 0) {  // callback = reached a recruiter screen or interview, out of everything applied to
+    const pct = Math.round(100 * (Fl.screened || 0) / Fl.applied);
+    $("funnel").innerHTML += `<div class="rate"><b>${pct}%</b><span>Callback rate · ${Fl.screened || 0} of ${Fl.applied}</span></div>`;
+  }
 }
 
 // On deck
@@ -33,20 +39,20 @@ if ($("deck")) {
     const when = it.date ? `<b>${it.date === TODAY ? "Today" : dayName(it.date)}</b>${esc(it.when || "")}` : `<b>${esc(it.when || "Unscheduled")}</b>`;
     const ref = it.plan || it.ref;
     return `<li class="${st}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}</div></li>`;
-  }).join("") : `<li><div class="when"><b>Clear</b></div><div class="what"><div class="title">Nothing on deck</div><div class="detail">Say "prep tomorrow" and Claude will line up the next sprint.</div></div></li>`;
+  }).join("") : `<li><div class="when"><b>Clear</b></div><div class="what"><div class="title">Nothing on deck</div><div class="detail">Say "prep tomorrow" and your agent will line up the next sprint.</div></div></li>`;
 }
 
 // Active conversations (overview): roles past "applied"
 if ($("hot")) {
   const hot = allRoles.filter(r => ["recruiter-screen","interviewing","final","offer"].includes(r.stage) || (r.stage === "shortlisted" && /^recruiter/i.test(r.src)));
-  $("hot").innerHTML = hot.length ? hot.map(r => `<li><div><div class="co">${r.link ? `<a href="${esc(r.link)}">${esc(r.co)}</a>` : esc(r.co)}</div><div class="role">${esc(r.role)}</div></div><div class="nx"><span class="pill s-${esc(r.stage)}">${esc(r.stage)}</span> ${esc(r.next)}</div></li>`).join("") : `<li><div class="role">No active conversations yet.</div></li>`;
+  $("hot").innerHTML = hot.length ? hot.map(r => `<li><div><div class="co">${r.link ? `<a href="${esc(r.link)}">${esc(r.co)}</a>` : esc(r.co)}</div><div class="role">${esc(r.role)}</div></div><div class="nx"><span class="pill s-${esc(r.stage)}">${esc(stageLabel(r.stage))}</span> ${esc(r.next)}</div></li>`).join("") : `<li><div class="role">No active conversations yet.</div></li>`;
 }
 
 // Role tables with filters (roles.html)
 const rowHTML = r => `
   <tr class="${r.closed ? "closed" : ""}">
     <td><div class="co">${r.link ? `<a href="${esc(r.link)}">${esc(r.co)}</a>` : esc(r.co)}</div><div class="role">${esc(r.role)}</div><div class="note">${esc(r.note)}</div></td>
-    <td><span class="pill s-${esc(r.stage)}">${esc(r.stage)}</span></td>
+    <td><span class="pill s-${esc(r.stage)}">${esc(stageLabel(r.stage))}</span></td>
     <td><span class="fit" role="img" aria-label="Fit ${r.fit} of 5">${[1,2,3,4,5].map(i => `<i class="${i <= r.fit ? "on" : ""}"></i>`).join("")}</span></td>
     <td class="num ${r.payLow ? "pay-low" : ""}">${esc(r.pay)}</td>
     <td>${esc(r.where)}</td>
@@ -106,13 +112,13 @@ if ($("flow") && D.flow && D.flow.found) {
   const W = 1000, H = 300, NW = 12, PAD = 14, LABW = 190;
   const cols = [[{k:"found",n:"Roles found",c:"idle"}],
     [{k:"applied",n:"Applied",c:"good"},{k:"queued",n:"Queued to apply",c:"idle"},{k:"held",n:"On hold",c:"idle"},{k:"passed",n:"Passed or closed",c:"idle"}],
-    [{k:"screened",n:"Recruiter screens",c:"good"},{k:"waiting",n:"No response yet",c:"idle"},{k:"rejected",n:"Rejected",c:"bad"}],
-    [{k:"active",n:"Active",c:"good"},{k:"rejectedAfter",n:"Rejected after screen",c:"bad"}]];
+    [{k:"screened",n:"Recruiter screens",c:"good"},{k:"waiting",n:"No response yet",c:"idle"},{k:"rejected",n:"Not moving forward",c:"idle"}],
+    [{k:"active",n:"Active",c:"good"},{k:"rejectedAfter",n:"Ended after screen",c:"idle"}]];
   const links = [["found","applied"],["found","queued"],["found","held"],["found","passed"],["applied","screened"],["applied","waiting"],["applied","rejected"],["screened","active"],["screened","rejectedAfter"]];
-  const scale = (H - PAD * 3) / F.found, xs = [0,1,2,3].map(i => i * ((W - LABW - NW) / 3)), N = {};
+  const scale = (H - PAD * 4) / F.found, xs = [0,1,2,3].map(i => i * ((W - LABW - NW) / 3)), N = {};
   const h = v => v > 0 ? Math.max(3, v * scale) : 0;
   cols.forEach((col, i) => {
-    let y = i < 2 ? 0 : (N[i === 2 ? "applied" : "screened"] || {y: 0}).y;
+    let y = i < 2 ? PAD : (N[i === 2 ? "applied" : "screened"] || {y: 0}).y;
     col.forEach(d => { if (!(F[d.k] > 0)) return; N[d.k] = {...d, v: F[d.k], x: xs[i], y, h: h(F[d.k]), out: 0, inn: 0}; y += h(F[d.k]) + PAD; });
   });
   const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
@@ -126,7 +132,7 @@ if ($("flow") && D.flow && D.flow.found) {
     const r = el("rect", {x: d.x, y: d.y, width: NW, height: d.h, rx: 3, fill: `var(--${d.c})`}); el("title", {}, r).textContent = `${d.n}: ${d.v}`;
     const t = el("text", {x: d.x + NW + 6, y: d.y + d.h / 2, dy: "0.35em", class: "lab"});
     const v = el("tspan", {class: "v"}, t); v.textContent = d.v + " "; const n = el("tspan", {}, t); n.textContent = d.n; });
-  if ($("flow-desc")) $("flow-desc").textContent = `${F.found} roles found: ${F.applied} applied, ${F.queued} queued, ${F.held} on hold, ${F.passed} passed or closed. Of those applied: ${F.waiting} awaiting a response, ${F.rejected} rejected, ${F.screened} reached a recruiter screen (${F.active} active, ${F.rejectedAfter} rejected after the screen).`;
+  if ($("flow-desc")) $("flow-desc").textContent = `${F.found} roles found: ${F.applied} applied, ${F.queued} queued, ${F.held} on hold, ${F.passed} passed or closed. Of those applied: ${F.waiting} awaiting a response, ${F.rejected} not moving forward, ${F.screened} reached a recruiter screen (${F.active} active, ${F.rejectedAfter} ended after the screen); callback rate ${Math.round(100 * F.screened / Math.max(1, F.applied))}%.`;
 }
 
 

@@ -269,5 +269,12 @@ private page: publish `dashboard/index.html` with the other files in `dashboard/
 `sourced` → `shortlisted` (the user approved pursuing it) → `applied` → `recruiter-screen` → `interviewing` → `final` →
 `offer` → `accepted` | `declined` | `rejected` | `withdrawn` | `passed`
 
+**Say "not moving forward," not "rejected."** Keep `rejected` as the stage value in pipeline.csv, but in anything the
+user reads (briefs, debriefs, the dashboard, reports, logs) say the employer is "not moving forward." A job search is hard
+enough. Likewise "ended after the screen," not "rejected after the screen."
+
+**Callback rate** = roles that reached a recruiter screen or interview ÷ roles applied to (the dashboard's Overview shows
+it). Mention it in weekly reviews, with how many recent applications are still too new to count.
+
 Fit score (1–5) in `pipeline.csv`: 5 = strong match on role, level, pay and location; 3 = worth a conversation;
 1 = don't pursue.

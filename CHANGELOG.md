@@ -6,6 +6,17 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
+## 0.9.4 (2026-11-25)
+### What's new
+- **Callback rate on the dashboard.** The Overview's Pipeline row now ends with your callback rate: roles that reached a
+  recruiter screen or interview, out of everything you applied to (for example "8% · 6 of 77").
+- **Kinder language.** The dashboard and your agent now say "not moving forward" instead of "rejected," and "ended after
+  screen" instead of "rejected after screen." Those bands are gray now, not red. Your pipeline.csv still uses the stage
+  value `rejected`, so nothing in your data changes.
+
+### Steps for existing users
+- None. Say "update agentCV", then rebuild the dashboard (`python3 scripts/build_dashboard.py`).
+
 ## 0.9.3 (2026-11-25)
 ### What's new
 - **One operating manual for any agent: `AGENTS.md`.** The manual moved from CLAUDE.md to AGENTS.md, the file OpenAI
