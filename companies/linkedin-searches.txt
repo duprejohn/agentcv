@@ -1,0 +1,8 @@
+# LinkedIn job searches your agent opens at "start the day" (one URL per line; lines starting with # are notes).
+# Build each search on linkedin.com/jobs, then copy the address. Useful parameters:
+#   keywords=<title words>   geoId=<location id>   f_WT=2 (remote) / 1 (on-site) / 3 (hybrid)
+#   f_TPR=r86400 (past 24 hours; your agent uses r259200, 72 hours, on Mondays)
+# The agent reads each results page with scripts/linkedin_jobs.py --js (one short line per job), then filters with
+# python3 scripts/linkedin_jobs.py. Idea credited to Mariia Bubley (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
+# Example (remote US, past 24 hours):
+# https://www.linkedin.com/jobs/search-results/?keywords=product%20manager&geoId=103644278&f_WT=2&f_TPR=r86400

@@ -1,0 +1,81 @@
+# Search filters: one [section] per list, one word, phrase or pattern per line. Lines starting with # are notes.
+# Read by scripts/sweep.py (job boards), scripts/linkedin_jobs.py (LinkedIn searches), scripts/holds.py and the dashboard.
+# Edit it by hand, ask your agent, or use the dashboard's Search criteria panel (changes queue there and your agent
+# applies them at "start the day" or when you say "apply my edits"). Matching ignores capital letters.
+# Patterns are Python regular expressions; a line that isn't valid regex is matched as plain text.
+# Your agent fills this in from profile/targets.md during setup. Idea credited to Mariia Bubley
+# (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
+
+# ---- What the dashboard shows as your targets (plain words, for you to read) ----
+[profile roles]
+# e.g. Product management
+
+[profile levels]
+# e.g. Senior IC through director
+
+[profile industries]
+# e.g. Healthcare
+
+[profile where]
+# e.g. Remote (US)
+
+[profile pay target]
+# e.g. $150K+ target
+
+[profile avoid]
+# e.g. Recorded one-way video interviews
+
+# ---- Job titles ----
+[keep titles]
+# A title must match at least one line. e.g.
+# product manager
+# program (manager|director)
+
+[drop titles]
+# A title matching any line is dropped. e.g.
+\bintern\b
+# engineer
+# designer\b
+
+# ---- Locations ----
+[locations ok]
+# The location must match one line (blank locations always pass).
+remote
+united states
+\bus\b
+usa
+anywhere
+hybrid
+
+[drop locations]
+# Dropped even if a line above matched, e.g. a country you can't work in.
+# canada
+
+[always keep locations]
+# Overrides [drop locations], e.g. your own city.
+
+[hybrid or on-site ok in]
+# Places where non-remote work is fine. Leave empty to allow hybrid and on-site roles anywhere.
+# chicago
+
+# ---- Companies to skip ----
+[skip companies]
+# Job-board slugs from companies/ats-boards.json, lowercase, e.g. acme
+
+[skip linkedin companies]
+# Company names as LinkedIn shows them, e.g. a staffing firm that reposts everything.
+
+# ---- Workday boards ----
+[workday terms]
+# Search phrases sent to each Workday board in ats-boards.json, e.g.
+# product manager
+
+# ---- Numbers ----
+[settings]
+max age days: 30
+pay floor: 0
+backlog window days: 60
+
+# ---- 2-per-company holds ----
+[count every application]
+# Employers whose own limit counts every application, even rejected ones (lowercase names, no spaces), e.g. acmehealth

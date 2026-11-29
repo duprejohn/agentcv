@@ -5,7 +5,7 @@
 ## Quick start
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan), sign in, and
    switch to **Cowork**.
-2. **[Download agentCV 0.9.3 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.3/agentcv-0.9.3.zip)** and
+2. **[Download agentCV 0.10.0 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.10.0/agentcv-0.10.0.zip)** and
    unzip it. In Cowork, choose the `agentcv` folder to work in.
 3. **Paste this prompt into Claude:**
 
@@ -33,15 +33,17 @@ real use. This is that system with the personal data taken out, shared so other 
   - You always enter passwords, codes, uploads and the final Submit yourself.
 - **A daily rhythm** (`plan/daily-format.md`): a 3-hour morning block of Brief → Apply (up to 12) → Follow-ups → one
   rotating front (agencies, contract work, LinkedIn, networking, weekly review) → Triage → Close. Say
-  "start my morning" and "done for today", and Claude keeps the cards and the log.
+  "start the day" and "done for today", and Claude keeps the cards and the log. "Start the day" first checks your
+  inbox for replies, reads your LinkedIn searches, sweeps the job boards and refreshes your holds, then hands you the card.
 - **A pipeline** (`pipeline.csv`) is the single source of truth, from `sourced` through `offer`.
 - **A dashboard doubles as your project tracker.** Claude refreshes it after every change; open `dashboard/index.html`
   in a browser to see where everything stands at a glance:
-  - **Overview:** stage counts across the pipeline, a funnel-flow diagram (found → applied → screened → active, with
-    rejections and no-responses shown), active conversations, an "On deck" agenda of sprints, interviews and
-    follow-ups by week, and agency progress.
+  - **Overview:** your search criteria (edit them right on the page; Claude applies the changes), stage counts with
+    your callback rate, a field report (found → applied → screened → active), active conversations that move along
+    checkpoints (screen → hiring manager → panel → offer), an "On deck" agenda built fresh from every lead's status
+    (with a Skip button), and agency progress.
   - **Roles:** every opportunity in filterable tables, with fit score, pay, location, next step and due date; contract
-    work in its own section.
+    work in its own section; and a two-per-company Holds view showing when each held role becomes eligible.
   - **Network:** agencies and outreach, by stage.
   - **Resume and Bio:** your primary resume and every bio, rendered with copy buttons for forms.
 - **Scripts** do the repetitive work (Python 3, standard library only):
@@ -53,7 +55,11 @@ real use. This is that system with the personal data taken out, shared so other 
 | `scripts/make_pdf.py <file.md>` | Matching PDF on Mac, Windows or Linux |
 | `scripts/doc_pdf.py <file.md>` | Readable PDF of a prep sheet or study guide (tables, lists, quotes) on Mac, Windows or Linux |
 | `scripts/workday_resume.py <spec.json>` | A Workday-friendly variant (one block per position, no tagline) plus a paste sheet for fixing autofill by hand |
-| `scripts/sweep.py` | Scans public Greenhouse, Lever, Ashby and Workday job boards (`companies/ats-boards.json`) for new matching roles |
+| `scripts/sweep.py` | Scans public Greenhouse, Lever, Ashby and Workday job boards (`companies/ats-boards.json`) for new matching roles, using the plain-text filters in `companies/sweep-filters.txt` (title words, locations, real workplace type, posting age, pay floor, reposts) |
+| `scripts/linkedin_jobs.py` | Reads your saved LinkedIn searches cheaply (one short line per job) and filters out anything seen before, already in the pipeline, or off target |
+| `scripts/inbox_check.py` | Matches application emails (subjects and snippets only) to your pipeline and proposes status updates for you to approve |
+| `scripts/holds.py` | Works out when each role held under the two-per-company rule becomes eligible again |
+| `scripts/apply_filter_edits.py`, `scripts/apply_dismissals.py` | Apply the changes you queue on the dashboard (filter edits, skipped On deck items) |
 | `scripts/do_not_submit.py` | A recruiter-ready list of roles you've already applied to, so agencies don't double-submit you |
 | `scripts/build_dashboard.py` | Refreshes the dashboard data |
 
@@ -72,7 +78,7 @@ The app's layout changes from time to time. If a step doesn't match what you see
 the current version.
 
 ### 2. Get your copy of agentCV
-1. **[Download agentCV 0.9.3 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.3/agentcv-0.9.3.zip)**: the
+1. **[Download agentCV 0.10.0 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.10.0/agentcv-0.10.0.zip)**: the
    current release. Unzip it; you get an `agentcv` folder.
 2. Put the `agentcv` folder somewhere private, like your Documents folder. (Updates come through Claude later, so you
    only download once.)
@@ -99,7 +105,7 @@ Setup runs in four phases over one to three sessions:
    runs the first search.
 
 ### 5. Every day after that
-Open the same folder in Cowork and say **"start my morning."** Say **"done for today"** at the end. Keep the app open
+Open the same folder in Cowork and say **"start the day."** Say **"done for today"** at the end. Keep the app open
 while Claude is working with your files. Claude will ask before it runs anything new; approve what you're comfortable with.
 
 **Prefer the terminal?** [Claude Code](https://claude.com/claude-code) works too: open a terminal in the `agentcv`
@@ -124,8 +130,11 @@ less tested than Claude; please report what works and what doesn't in GitHub Iss
   - **Anywhere:** if no renderer is found, open the .docx in Word or Google Docs and save as PDF.
 
 ## Make it yours
-- **`profile/config.json`** holds the dashboard title, your pay floor, the job-title and location filters for the sweep,
-  and how many recent employers to show in full on a resume.
+- **`companies/sweep-filters.txt`** is your search in plain words: target titles to keep and drop, OK locations, where
+  hybrid or on-site is fine, companies to skip, the pay floor and how fresh a posting must be. Edit it by hand, ask
+  Claude, or use the dashboard's Search criteria panel.
+- **`companies/linkedin-searches.txt`** lists the LinkedIn searches Claude reads each morning.
+- **`profile/config.json`** holds a dashboard title override and how many recent employers to show in full on a resume.
 - **`companies/ats-boards.json`** starts empty. After asking what you're looking for, Claude finds the public job boards
   for your target employers and adds them, so the sweep only scans companies you care about.
 - **Standing rules:** when you tell Claude "always do X" or "never say Y", it saves the rule in `profile/house-rules.md`, so every
@@ -167,6 +176,10 @@ dashboard/              open index.html in a browser
 scripts/                the tools above
 log.md  backlog.md  board-checks.md  outreach.csv  agencies.csv  rtr.csv
 ```
+
+## Acknowledgments
+- The inbox status check, editable sweep filters, tighter sweep with a backlog, LinkedIn search intake and
+  eligible-again dates for holds (0.10.0) were inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s write-up of her own job-search agent setup.
 
 ## License
 MIT. See [LICENSE](LICENSE). Use it, change it, share it. If it helps you land something, pass it on.

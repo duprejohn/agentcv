@@ -12,4 +12,4 @@ You're my job search agency, and I'm your only client. Read AGENTS.md in this fo
 
 ---
 
-**After setup**, start each day with "start my morning" and end it with "done for today".
+**After setup**, start each day with "start the day" and end it with "done for today".

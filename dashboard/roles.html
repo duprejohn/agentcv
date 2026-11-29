@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Search Desk · Roles</title>
+<title>agentCV · Roles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="app.css">
@@ -12,7 +12,7 @@
 <div class="wrap">
   <header>
     <div>
-      <h1 id="desk-title">Search Desk</h1>
+      <h1 id="desk-title">agentCV</h1>
       <p class="sub" id="desk-sub"></p>
       <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><a href="roles.html" id="nav-roles" aria-current="page">Roles</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
     </div>
@@ -28,6 +28,13 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+  </section>
+
+  <section aria-labelledby="h-holds">
+    <h2 id="h-holds">Holds: two per company</h2>
+    <p class="sub">Each employer gets two live slots: applications in the backlog window (60 days unless you change it) and roles queued to send. Held roles wait behind them. A rejection frees a slot, except at employers whose own limit counts every application.</p>
+    <div class="holdkey" aria-hidden="true"><span><i class="hk applied"></i>Applied · frees when the window passes</span><span><i class="hk counted"></i>Rejected, still counts (employer limit)</span><span><i class="hk queued"></i>Queued, not sent</span><span><i class="hk open"></i>Open slot</span></div>
+    <div class="holds" id="holds"></div>
   </section>
 
   <section aria-labelledby="h-contract">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Search Desk</title>
+<title>agentCV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="app.css">
@@ -12,12 +12,24 @@
 <div class="wrap">
   <header>
     <div>
-      <h1 id="desk-title">Search Desk</h1>
+      <h1 id="desk-title">agentCV</h1>
       <p class="sub" id="desk-sub"></p>
       <nav class="tabs" aria-label="Dashboard pages"><a href="index.html" aria-current="page">Overview</a><a href="roles.html" id="nav-roles">Roles</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
     </div>
     <div class="stamp" id="stamp"></div>
   </header>
+
+  <section aria-labelledby="h-profile">
+    <h2 id="h-profile">Search criteria</h2>
+    <div class="profile">
+      <div class="profgrid main" id="profile"></div>
+      <button type="button" class="reveal" id="prof-toggle" aria-expanded="false" aria-controls="prof-full">Show all criteria</button>
+      <div class="proffull" id="prof-full" hidden>
+        <div class="profgrid" id="profile-more"></div>
+      </div>
+      <div class="queued" id="queued" aria-live="polite" hidden></div>
+    </div>
+  </section>
 
   <section aria-labelledby="h-funnel">
     <h2 id="h-funnel">Pipeline</h2>
@@ -25,8 +37,8 @@
   </section>
 
   <section aria-labelledby="h-flow">
-    <h2 id="h-flow">Funnel flow</h2>
-    <div class="flowwrap"><svg id="flow" viewBox="0 0 1000 300" role="img" aria-labelledby="flow-desc"><desc id="flow-desc"></desc></svg></div>
+    <h2 id="h-flow">Field report</h2>
+    <div class="flowwrap"><svg id="flow" viewBox="0 -12 1000 174" role="img" aria-labelledby="flow-desc"><desc id="flow-desc"></desc></svg></div>
     <div class="flowkey"><span><i style="background:var(--good)"></i>Moving forward</span><span><i style="background:var(--idle)"></i>Waiting, held, closed or not moving forward</span></div>
   </section>
 

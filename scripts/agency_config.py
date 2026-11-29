@@ -3,12 +3,12 @@ import json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULTS = {
-    "desk_title": "Search Desk",          # dashboard heading, e.g. "Jane Doe · Search Desk"
+    "desk_title": "",                     # dashboard heading override; empty = "<first name>'s agentCV" from the primary resume
     "desk_subtitle": "",                  # one line under it: target roles, location, pay floor
-    "pay_floor_k": 0,                     # dashboard flags roles whose listed pay range starts below this ($K); 0 = off
+    "pay_floor_k": 0,                     # older pay floor ($K); companies/sweep-filters.txt [settings] pay floor wins
     "recent_employers": 0,                # resumes show this many most-recent employers in full; older ones use the
                                           # primary resume's "## Early Career" section when early="condensed". 0 = show all in full
-    "search": {                           # scripts/sweep.py filters (Python regular expressions, case-insensitive).
+    "search": {                           # older sweep filters, used only without companies/sweep-filters.txt
         "title": "",                      # filled in from profile/targets.md during setup, e.g. "account (manager|director)|customer success"
         "exclude": r"\bintern\b",        # titles to skip
         "location": r"remote|united states|anywhere|hybrid|^$",
@@ -25,3 +25,52 @@ def load():
         cfg.update({k: v for k, v in user.items() if k != "search"})
         cfg["search"].update(user.get("search", {}))
     return cfg
+
+
+# ---- companies/sweep-filters.txt: the plain-text search filters (added in 0.10.0) ----
+# One [section] per list, one phrase or pattern per line, "#" starts a comment. The user (or the dashboard's Search
+# criteria panel, through scripts/apply_filter_edits.py) edits it; scripts/sweep.py, linkedin_jobs.py, holds.py and
+# build_dashboard.py read it. Idea credited to Mariia Bubley (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
+FILTERS = ROOT / "companies" / "sweep-filters.txt"
+SETTING_DEFAULTS = {"max age days": 30, "pay floor": 0, "backlog window days": 60}
+
+
+def filters(path=None):
+    """{section: [lines]} from companies/sweep-filters.txt; {} if the file doesn't exist."""
+    import re as _re
+    path = path or FILTERS
+    sec, out = None, {}
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if _re.fullmatch(r"\[[^\]]+\]", line):
+            sec = line[1:-1].strip().lower(); out.setdefault(sec, []); continue
+        if sec:
+            out[sec].append(line)
+    return out
+
+
+def settings(f=None):
+    """The [settings] numbers, with defaults. Pay floor falls back to profile/config.json pay_floor_k."""
+    f = filters() if f is None else f
+    s = dict(SETTING_DEFAULTS)
+    s["pay floor"] = int(load().get("pay_floor_k") or 0) * 1000
+    for line in f.get("settings", []):
+        if ":" in line:
+            k, v = [x.strip() for x in line.split(":", 1)]
+            try: s[k.lower()] = int(v.replace(",", "").replace("$", ""))
+            except ValueError: pass
+    return s
+
+
+def pattern(lines):
+    """One case-insensitive regex from a list of lines. A line that isn't valid regex (e.g. 'remote (us') is matched as
+    plain text. None for an empty list."""
+    import re as _re
+    def one(l):
+        try: _re.compile(l); return l
+        except _re.error: return _re.escape(l)
+    return _re.compile("|".join(f"(?:{one(l)})" for l in lines), _re.I) if lines else None

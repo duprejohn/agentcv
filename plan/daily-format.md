@@ -16,7 +16,7 @@ submitting, deciding. All research, sourcing and material-building happens outsi
 ## The block
 | Time | Block | What happens |
 |---|---|---|
-| 9:00–9:10 | **0. Brief** | Say *"start my morning."* Claude gives today's card: what's due, what's ready, any replies. Read it, no discussion. |
+| 9:00–9:10 | **0. Brief** | Say *"start the day."* Claude checks for replies and new leads, then gives today's card: what's new, what's due, what's ready. Read it, no discussion. |
 | 9:10–10:30 | **1. Apply** (80 min) | Submit up to 12 applications from the Ready queue, top to bottom (fit 4–5 first). Whatever isn't done moves to the top of tomorrow. Kit open, cheat sheet open, submit, say "done." |
 | 10:30–10:50 | **2. Follow-ups & replies** (20 min) | Answer any recruiter or employer reply first. Then send follow-ups due today (Claude has drafts ready). |
 | 10:50–11:00 | Break | Stand up. Away from the screen. |
@@ -41,7 +41,7 @@ submitting, deciding. All research, sourcing and material-building happens outsi
 - Write tomorrow's card: `plan/<date>.md`.
 
 ## Words that run the system
-- **"start my morning"**: today's card.
+- **"start the day"** ("start my morning" still works): inbox check, LinkedIn searches, board sweep, dashboard queues, holds, then today's card.
 - **"done: X"** / **"skipped: X"**: log it.
 - **"park: X"**: Parking Lot.
 - **"done for today"**: close out and set tomorrow.

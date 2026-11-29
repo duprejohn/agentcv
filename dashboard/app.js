@@ -1,4 +1,4 @@
-// Search Desk: shared renderer for dashboard.html, roles.html and network.html.
+// agentCV dashboard: shared renderer for dashboard.html, roles.html and network.html.
 // Data comes from data.js (window.DATA), written by scripts/build_dashboard.py. Each block only runs if its element is on the page.
 (() => {
 const D = window.DATA || {};
@@ -14,7 +14,7 @@ const stageLabel = s => ({rejected: "not moving forward", "recruiter-screen": "r
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
 
 if ($("stamp")) $("stamp").textContent = "Updated " + TODAY;
-if (D.title && $("desk-title")) { $("desk-title").textContent = D.title; document.title = document.title.replace("Search Desk", D.title); }
+if (D.title && $("desk-title")) { $("desk-title").textContent = D.title; document.title = document.title.replace("agentCV", D.title); }
 if ($("desk-sub")) { $("desk-sub").textContent = D.subtitle || ""; $("desk-sub").hidden = !D.subtitle; }
 
 // Pipeline tiles
@@ -31,21 +31,171 @@ if ($("funnel")) {
   }
 }
 
-// On deck
+// Search criteria (overview): the live filter settings from companies/sweep-filters.txt, editable through a queue
+if ($("profile") && D.search) {
+  const S = D.search;
+  // Values with an "x" queue a removal; "Add" opens a box where Claude (sample) turns a request into one edit.
+  // Queued edits live in db `filter-edits` and are applied to companies/sweep-filters.txt at the next job sweep.
+  const nice = x => (/^[a-z0-9 ]+$/.test(x) ? x.replace(/\b\w/g, c => c.toUpperCase()) : x);
+  const chips = (xs, section, label) => (xs || []).map(x => `<span class="chip" data-sec="${esc(section || "")}" data-val="${esc(x)}">${esc(label ? label(x) : x)}${section ? `<button type="button" class="x" data-rm="1" aria-label="Remove ${esc(label ? label(x) : x)}">×</button>` : ""}</span>`).join("");
+  const groups = [
+    ["roles", "Roles", () => chips(S.roles, "profile roles") + `<span class="fine">${esc(S.levels)}</span>`, ["profile roles", "profile levels", "keep titles"]],
+    ["industries", "Industries", () => chips(S.industries, "profile industries"), ["profile industries"]],
+    ["where", "Where", () => chips(S.where, "profile where"), ["profile where", "locations ok", "hybrid or on-site ok in"]],
+    ["pay", "Pay", () => `<span class="fine strong">${esc(S.pay)}</span>`, ["settings", "profile pay target"]],
+    ["fresh", "Freshness", () => `<span class="fine">${esc(S.fresh)}</span><span class="fine">${esc(S.backlog)}</span>`, ["settings"]],
+    ["skip", "Skipping", () => chips(S.skipBoards || [], "skip companies", nice) + chips(S.skipLinkedin || [], "skip linkedin companies", nice) + chips(S.avoid, "profile avoid"), ["skip companies", "skip linkedin companies", "profile avoid"]],
+    ["sources", "Sources", () => `<span class="fine">${S.boards} job boards · ${S.linkedin} LinkedIn searches · ${S.keepCount} title words kept, ${S.dropCount} dropped</span>`, ["keep titles", "drop titles"]],
+  ];
+  const TIP = "This page can't open files on your computer. Your agent reads this queue and applies it at your next job sweep (\u201cstart the day\u201d), or right away if you say \u201capply my edits.\u201d";
+  const block = ([k, h, body]) => `<div class="pg" data-g="${k}"><div class="ph">${h} <button type="button" class="chg" data-chg="${k}" aria-expanded="false">${["pay", "fresh"].includes(k) ? "Change" : "Add"}</button></div><div class="pb">${body()}</div><form class="chgform" data-form="${k}" hidden><label class="sr" for="in-${k}">${["pay", "fresh"].includes(k) ? "Change" : "Add to"} ${h}</label><input id="in-${k}" type="text" maxlength="200" placeholder="e.g. ${({roles: "Program management", industries: "fintech", where: "Chicago hybrid", pay: "raise the pay floor to 120K", fresh: "only roles from the last 14 days", skip: "skip Acme", sources: "drop titles with 'marketing'"})[k]}"><button type="submit" class="ask">Propose</button><div class="chgmsg" aria-live="polite"></div></form></div>`;
+  $("profile").innerHTML = groups.slice(0, 4).map(block).join("");
+  if ($("profile-more")) $("profile-more").innerHTML = groups.slice(4).map(block).join("");
+  const tog = $("prof-toggle");
+  if (tog && $("prof-full")) {
+    const set = open => { $("prof-full").hidden = !open; tog.setAttribute("aria-expanded", String(open)); tog.textContent = open ? "Show fewer criteria" : "Show all criteria";
+      try { localStorage.setItem("critOpen", open ? "1" : ""); } catch (e) {} };
+    let start = false; try { start = localStorage.getItem("critOpen") === "1"; } catch (e) {}
+    set(start);
+    tog.addEventListener("click", () => set($("prof-full").hidden));
+  }
+  const sec = $("profile").closest("section");
+  let edits = {}, ecoll = null, samp;
+  const queueDraw = () => {
+    const list = Object.values(edits).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const q = $("queued");
+    if (q) {
+      q.hidden = !list.length;
+      q.innerHTML = list.length ? `<div class="qh">Queued changes (${list.length}) <span class="tip" tabindex="0" role="note" aria-label="${esc(TIP)}" data-tip="${esc(TIP)}">i</span></div><ul>${list.map(e => `<li><span class="ptag">${e.op === "remove" ? "Remove" : e.op === "set" ? "Change" : e.op === "replace" ? "Change" : "Add"}</span> ${esc(e.summary)} <button type="button" class="undo" data-undo="${esc(e.id)}">Undo</button></li>`).join("")}</ul>` : "";
+    }
+    sec.querySelectorAll(".chip[data-sec]").forEach(c => c.classList.toggle("removing", list.some(e => e.op === "remove" && e.section === c.dataset.sec && e.value.toLowerCase() === c.dataset.val.toLowerCase())));
+  };
+  const queue = async e => {
+    if (!ecoll) return false;
+    try { await ecoll.doc(e.id).set(e); edits[e.id] = e; queueDraw(); return true; } catch (err) { return false; }
+  };
+  const newId = () => "fe" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const getSample = async () => { if (samp !== undefined) return samp; try { samp = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { samp = null; } return samp; };
+  if (window.claude && window.claude.use) window.claude.use("db").then(db => { if (!db) return; ecoll = db.collection("filter-edits");
+    ecoll.onSnapshot(snap => { const n = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.id) n[v.id] = v; }); edits = n; queueDraw(); }, () => {}); }).catch(() => {});
+  sec.addEventListener("click", async ev => {
+    const c = ev.target.closest("button[data-chg]"), u = ev.target.closest("button[data-undo]"), ok = ev.target.closest("button[data-ok]"), no = ev.target.closest("button[data-no]"), rm = ev.target.closest("button[data-rm]"), opt = ev.target.closest("button[data-opt]");
+    if (c) { const f = sec.querySelector(`[data-form="${c.dataset.chg}"]`); f.hidden = !f.hidden; c.setAttribute("aria-expanded", String(!f.hidden)); if (!f.hidden) f.querySelector("input").focus(); }
+    if (rm) {
+      const chip = rm.closest(".chip"), section = chip.dataset.sec, value = chip.dataset.val;
+      const dup = Object.values(edits).find(e => e.op === "remove" && e.section === section && e.value.toLowerCase() === value.toLowerCase());
+      if (dup) return;
+      const g = groups.find(x => x[3].includes(section));
+      const ok2 = await queue({id: newId(), group: g ? g[0] : "", op: "remove", section, value, old: "", key: "", summary: `Remove ${nice(value)} from your ${(g ? g[1] : section).toLowerCase()}`, request: "x", at: new Date().toISOString()});
+      if (!ok2) chip.title = "Couldn't queue that here. Tell your agent in chat instead.";
+    }
+    if (u) { const id = u.dataset.undo; delete edits[id]; queueDraw(); if (ecoll) { try { await ecoll.doc(id).delete(); } catch (e) {} } }
+    if (no) { const f = no.closest("form"); f.querySelector(".chgmsg").textContent = ""; f._edit = null; f._thread = []; }
+    if (opt) { const f = opt.closest("form"); f.querySelector("input").value = opt.dataset.opt; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", {cancelable: true, bubbles: true})); }
+    if (ok) { const f = ok.closest("form"), e = f._edit, msg = f.querySelector(".chgmsg"); if (!e) return;
+      if (await queue(e)) { f.reset(); f._edit = null; f._thread = []; f.querySelector("input").placeholder = ""; msg.textContent = "Queued. See Queued changes below."; }
+      else msg.textContent = "Couldn't save here (sign in to claude.ai). Tell your agent in chat instead: " + e.summary; }
+  });
+  sec.addEventListener("submit", async ev => {
+    const f = ev.target.closest("form[data-form]"); if (!f) return; ev.preventDefault();
+    const k = f.dataset.form, g = groups.find(x => x[0] === k), input = f.querySelector("input"), msg = f.querySelector(".chgmsg"), req = input.value.trim();
+    if (!req) { msg.textContent = "Type what you'd like to add first."; input.focus(); return; }
+    const sample = await getSample();
+    if (!sample) { msg.textContent = "Claude isn't available on this page right now. Tell your agent in chat: " + req; return; }
+    msg.textContent = "Thinking…"; f.querySelector("button[type=submit]").disabled = true;
+    const current = {roles: S.roles, levels: S.levels, industries: S.industries, where: S.where, pay: S.pay, fresh: [S.fresh, S.backlog], skip: S.skip.concat(S.avoid), sources: `${S.keepCount} keep / ${S.dropCount} drop title lines`}[k];
+    const prompt = `Turn a job seeker's request into ONE edit to their plain-text filter file, or ask one short question if it's unclear. Plain text "X" in an Add box usually means add X.
+Section group: ${g[1]}. Current values: ${JSON.stringify(current)}.
+Allowed sections for this group: ${JSON.stringify(g[3])}. Each section is a list of lines, one phrase per line. [settings] holds "key: number" lines with keys: max age days, pay floor, backlog window days.
+Section meanings: profile roles/levels/industries/where/pay target/avoid = what their dashboard shows as their targets; keep titles / drop titles = words a job title must contain / must not contain; locations ok = acceptable location words; hybrid or on-site ok in = places where non-remote work is fine; skip companies = job-board slugs to ignore (lowercase, no spaces, e.g. acme); skip linkedin companies = company names to ignore on LinkedIn.
+${f._thread && f._thread.length ? "Earlier in this exchange: " + f._thread.map(t => `request ${JSON.stringify(t.req)} -> you asked ${JSON.stringify(t.q)}`).join("; ") + ". The new text answers your question.\n" : ""}Request: ${JSON.stringify(req)}
+Reply with JSON only, either {"op":"add"|"remove"|"replace"|"set","section":"<one allowed section>","value":"<one short line or number>","old":"<existing line, only for replace>","key":"<setting key, only for set>","summary":"<plain English addressed to the user as 'your', under 12 words, e.g. Add Fintech to your industries>"} or {"question":"<one short question>","options":["<short answer 1>","<short answer 2>"]} (2-3 options when the answer is a choice). Use exact existing lines for remove/replace. Numbers for pay are whole dollars (160K = 160000).`;
+    let r = null; try { r = await sample.json(prompt, {modelTier: "quick", cache: false}); } catch (e) { r = null; }
+    f.querySelector("button[type=submit]").disabled = false;
+    if (!r || typeof r !== "object") { msg.textContent = "Couldn't work that out. Try rewording, or tell your agent in chat."; return; }
+    if (r.question) {
+      f._thread = (f._thread || []).concat([{req, q: String(r.question)}]).slice(-3);
+      input.value = ""; input.placeholder = "Type your answer, then Propose";
+      const opts = Array.isArray(r.options) ? r.options.slice(0, 3).map(o => String(o).slice(0, 60)).filter(Boolean) : [];
+      msg.innerHTML = `<span class="prop">${esc(r.question)}</span>${opts.length ? `<span class="opts">${opts.map(o => `<button type="button" class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</span>` : ""}<span class="hint">Pick an answer${opts.length ? " or type your own" : ""} above, then Propose.</span>`;
+      input.focus(); return;
+    }
+    f._thread = [];
+    const okOp = ["add", "remove", "replace", "set"].includes(r.op), okSec = g[3].includes(String(r.section || "").toLowerCase()), val = String(r.value || "").trim();
+    if (!okOp || !okSec || !val || val.length > 200 || /\n/.test(val) || (r.op === "set" && !/^\d[\d,]*$/.test(val))) { msg.textContent = "That change doesn't fit this section. Try rewording it."; return; }
+    f._edit = {id: newId(), group: k, op: r.op, section: String(r.section).toLowerCase(), value: val, old: r.old ? String(r.old) : "", key: r.key ? String(r.key).toLowerCase() : "", summary: String(r.summary || req).slice(0, 120), request: req, at: new Date().toISOString()};
+    msg.innerHTML = `<span class="prop">${esc(f._edit.summary)}</span><span class="choice"><button type="button" class="confirm" data-ok="1">Confirm</button><button type="button" class="cancel" data-no="1">Cancel</button></span>`;
+  });
+}
+
+// On deck, with Skip. Skips are saved to the artifact's `dismissed` collection (db capability) so they hold on every
+// device and Claude can apply them to pipeline.csv (scripts/apply_dismissals.py). Without db (signed out, outside
+// viewer), skips fall back to this browser only.
 if ($("deck")) {
   const unit = it => it.kind === "Sprint" ? "to send" : it.kind === "Follow-up" ? "due" : "";
-  $("deck").innerHTML = ondeck.length ? ondeck.map(it => {
+  const docId = id => { const s = String(id).replace(/[^A-Za-z0-9_-]/g, "_"); if (s.length <= 120) return s;
+    let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return s.slice(0, 100) + "_" + (h >>> 0).toString(36); };
+  let skipped = {}, coll = null, local = false;
+  try { skipped = JSON.parse(localStorage.getItem("deckSkipped") || "{}"); } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem("deckSkipped", JSON.stringify(skipped)); } catch (e) {} };
+  const itemHTML = it => {
     const st = !it.date ? "" : it.date < TODAY ? "past" : it.date === TODAY ? "today" : "";
     const when = it.date ? `<b>${it.date === TODAY ? "Today" : dayName(it.date)}</b>${esc(it.when || "")}` : `<b>${esc(it.when || "Unscheduled")}</b>`;
     const ref = it.plan || it.ref;
-    return `<li class="${st}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}</div></li>`;
-  }).join("") : `<li><div class="when"><b>Clear</b></div><div class="what"><div class="title">Nothing on deck</div><div class="detail">Say "prep tomorrow" and your agent will line up the next sprint.</div></div></li>`;
+    return `<li class="${st}" data-id="${esc(it.id || "")}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}${it.id ? `<button type="button" class="skip" data-skip="${esc(it.id)}" aria-label="Skip: ${esc(it.title)}">Skip</button>` : ""}</div></li>`;
+  };
+  const draw = () => {
+    const live = ondeck.filter(it => !(it.id && skipped[it.id]));
+    const gone = ondeck.filter(it => it.id && skipped[it.id]);
+    $("deck").innerHTML = (live.length ? live.map(itemHTML).join("") : `<li><div class="when"><b>Clear</b></div><div class="what"><div class="title">Nothing on deck</div><div class="detail">Say "prep tomorrow" and your agent will line up the next sprint.</div></div></li>`)
+      + (gone.length ? `<li class="skipped"><details><summary>Skipped (${gone.length})${local ? " · saved on this device only" : ""}</summary><ul>${gone.map(it => `<li><span>${esc(it.title)}</span><button type="button" class="skip" data-restore="${esc(it.id)}">Restore</button></li>`).join("")}</ul></details></li>` : "");
+  };
+  draw();
+  $("deck").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-skip],button[data-restore]"); if (!b) return;
+    const id = b.dataset.skip || b.dataset.restore, it = ondeck.find(x => x.id === id); if (!it) return;
+    if (b.dataset.skip) {
+      skipped[id] = {at: TODAY}; draw();
+      if (coll) {
+        try { await coll.doc(docId(id)).set({id, title: it.title, kind: it.kind, rows: it.rows || [], followup: !!it.followup, at: new Date().toISOString()}); }
+        catch (err) { local = true; saveLocal(); draw(); }
+      } else saveLocal();
+    } else {
+      delete skipped[id]; draw();
+      if (coll) { try { await coll.doc(docId(id)).delete(); } catch (err) {} } else saveLocal();
+    }
+  });
+  if (window.claude && window.claude.use) {
+    window.claude.use("db").then(db => {
+      if (!db) { local = true; draw(); return; }
+      coll = db.collection("dismissed");
+      coll.onSnapshot(snap => {
+        const next = {};
+        snap.docs.forEach(d => { const v = d.data(); if (v && v.id) next[v.id] = {at: v.at}; });
+        skipped = next; local = false; draw();
+      }, () => { local = true; draw(); });
+    }).catch(() => { local = true; draw(); });
+  } else { local = true; }
 }
 
-// Active conversations (overview): roles past "applied"
+// Active conversations (overview): each live role moves along checkpoints; network/agency threads listed below (data from build_dashboard.py)
 if ($("hot")) {
-  const hot = allRoles.filter(r => ["recruiter-screen","interviewing","final","offer"].includes(r.stage) || (r.stage === "shortlisted" && /^recruiter/i.test(r.src)));
-  $("hot").innerHTML = hot.length ? hot.map(r => `<li><div><div class="co">${r.link ? `<a href="${esc(r.link)}">${esc(r.co)}</a>` : esc(r.co)}</div><div class="role">${esc(r.role)}</div></div><div class="nx"><span class="pill s-${esc(r.stage)}">${esc(stageLabel(r.stage))}</span> ${esc(r.next)}</div></li>`).join("") : `<li><div class="role">No active conversations yet.</div></li>`;
+  const hot = D.hot || [];
+  const since = h => h.days == null ? "" : h.days === 0 ? "today" : h.days === 1 ? "1 day ago" : `${h.days} days ago`;
+  const md = d => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"}) : "";
+  const prog = h => (h.steps || []).filter(st => st.state === "done").length;
+  const roleCards = hot.filter(h => h.kind === "Role").sort((a, b) => prog(b) - prog(a) || (a.days ?? 999) - (b.days ?? 999)).map(h => {
+    const steps = (h.steps || []).map(st => `<li class="cp ${st.state}"><span class="dot" aria-hidden="true"></span><span class="lbl">${esc(st.label)}</span><span class="dt">${st.state === "done" ? (st.date ? md(st.date) : "passed") : st.state === "current" ? "next" : ""}</span></li>`).join("");
+    const doneN = (h.steps || []).filter(st => st.state === "done").length, total = (h.steps || []).length;
+    return `<li class="track${h.stale ? " stale" : ""}">
+      <div class="thead"><div><div class="co">${h.link ? `<a href="${esc(h.link)}">${esc(h.co)}</a>` : esc(h.co)}</div><div class="role">${esc(h.what)}</div></div>
+      <div class="tmeta"><span class="last${h.stale ? " old" : ""}">Last contact ${esc(since(h))}${h.stale ? " · gone quiet" : ""}</span></div></div>
+      <ol class="cps" aria-label="${esc(h.co)}: ${doneN} of ${total} checkpoints passed; next: ${esc(h.waitingOn)}">${steps}</ol>
+      <div class="tnext">${h.status ? `<b>${esc(h.status)}</b> ` : ""}${esc(h.next)}</div></li>`;
+  }).join("");
+  const others = hot.filter(h => h.kind !== "Role");
+  const otherHTML = others.length ? `<li class="also"><span class="alsoh">Also in conversation</span>${others.map(h => `<span class="alsoi${h.stale ? " old" : ""}"><b>${esc(h.co)}</b> <span class="kind k-${h.kind === "Agency" ? "Sprint" : "Outreach"}">${esc(h.kind)}</span> ${esc(since(h))}${h.stale ? " · gone quiet" : ""}</span>`).join("")}</li>` : "";
+  $("hot").innerHTML = (roleCards || `<li><div class="role">No roles past the application stage right now.</div></li>`) + otherHTML;
 }
 
 // Role tables with filters (roles.html)
@@ -101,7 +251,9 @@ if ($("agprog")) {
     const n = list.length || 1, c = list.filter(isConv).length, r = list.filter(isReg).length, done = c + r, pct = Math.round(done / n * 100);
     return `<div class="row"><span class="lbl">${label}</span><div class="bar" role="img" aria-label="${label}: ${done} of ${list.length} done, ${c} in conversation, ${r} registered">${c ? `<span class="conv" style="width:${c / n * 100}%" title="In conversation: ${c}"></span>` : ""}${r ? `<span class="reg" style="width:${r / n * 100}%" title="Registered or contacted: ${r}"></span>` : ""}</div><span class="num">${done} of ${list.length} · ${pct}%</span></div>`;
   };
-  $("agprog").innerHTML = row("Priority 1", live.filter(a => a.pri === 1)) + row("All agencies", live) +
+  const F = D.agfresh || {};
+  const fresh = F.registered != null ? `<p class="sub agfresh">${F.quiet ? `<b>${F.quiet} of ${F.registered}</b> registered agencies haven't heard from you in 30+ days (${esc((F.quietNames || []).join(", "))}).` : `All ${F.registered} registered agencies contacted in the last 30 days.`} ${F.toRegister} still to register. Last agency contact: ${F.lastTouch ? dayName(F.lastTouch) : "none"}.</p>` : "";
+  $("agprog").innerHTML = fresh + row("Priority 1", live.filter(a => a.pri === 1)) + row("All agencies", live) +
     `<div class="flowkey" style="margin-top:0"><span><i style="background:var(--good)"></i>In conversation</span><span><i style="background:var(--accent)"></i>Registered or contacted</span><span><i style="background:var(--idle-soft);outline:1px solid var(--line)"></i>To go</span></div>`;
 }
 if ($("agrows")) $("agrows").innerHTML = agencies.map(a => `<tr class="${["skip","dormant"].includes(a.stage) ? "closed" : ""}"><td><div class="co">${a.url ? `<a href="${esc(a.url)}">${esc(a.name)}</a>` : esc(a.name)}</div><div class="role">${esc(a.model)}</div>${a.contact ? `<div class="note">${esc(a.contact)}</div>` : ""}<div class="note">${esc(a.note)}</div></td><td>${esc(a.cat)}</td><td>${a.pri === 1 ? "<b>1 · now</b>" : a.pri}</td><td><span class="pill">${esc(a.stage)}</span></td><td>${esc(a.how)}</td></tr>`).join("");
@@ -109,16 +261,16 @@ if ($("agrows")) $("agrows").innerHTML = agencies.map(a => `<tr class="${["skip"
 // Funnel flow Sankey (plain SVG, no libraries)
 if ($("flow") && D.flow && D.flow.found) {
   const F = D.flow, svg = $("flow"), NS = "http://www.w3.org/2000/svg";
-  const W = 1000, H = 300, NW = 12, PAD = 14, LABW = 190;
+  const W = 1000, H = 150, NW = 12, PAD = 12, LABW = 190;
   const cols = [[{k:"found",n:"Roles found",c:"idle"}],
     [{k:"applied",n:"Applied",c:"good"},{k:"queued",n:"Queued to apply",c:"idle"},{k:"held",n:"On hold",c:"idle"},{k:"passed",n:"Passed or closed",c:"idle"}],
     [{k:"screened",n:"Recruiter screens",c:"good"},{k:"waiting",n:"No response yet",c:"idle"},{k:"rejected",n:"Not moving forward",c:"idle"}],
     [{k:"active",n:"Active",c:"good"},{k:"rejectedAfter",n:"Ended after screen",c:"idle"}]];
   const links = [["found","applied"],["found","queued"],["found","held"],["found","passed"],["applied","screened"],["applied","waiting"],["applied","rejected"],["screened","active"],["screened","rejectedAfter"]];
-  const scale = (H - PAD * 4) / F.found, xs = [0,1,2,3].map(i => i * ((W - LABW - NW) / 3)), N = {};
+  const scale = (H - PAD * 3) / F.found, xs = [0,1,2,3].map(i => i * ((W - LABW - NW) / 3)), N = {};
   const h = v => v > 0 ? Math.max(3, v * scale) : 0;
   cols.forEach((col, i) => {
-    let y = i < 2 ? PAD : (N[i === 2 ? "applied" : "screened"] || {y: 0}).y;
+    let y = i < 2 ? 0 : (N[i === 2 ? "applied" : "screened"] || {y: 0}).y;
     col.forEach(d => { if (!(F[d.k] > 0)) return; N[d.k] = {...d, v: F[d.k], x: xs[i], y, h: h(F[d.k]), out: 0, inn: 0}; y += h(F[d.k]) + PAD; });
   });
   const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
@@ -130,7 +282,7 @@ if ($("flow") && D.flow && D.flow.found) {
     el("title", {}, p).textContent = `${s.n} → ${t.n}: ${t.v}`; });
   Object.values(N).forEach(d => {
     const r = el("rect", {x: d.x, y: d.y, width: NW, height: d.h, rx: 3, fill: `var(--${d.c})`}); el("title", {}, r).textContent = `${d.n}: ${d.v}`;
-    const t = el("text", {x: d.x + NW + 6, y: d.y + d.h / 2, dy: "0.35em", class: "lab"});
+    const t = el("text", {x: d.x + NW + 6, y: Math.min(Math.max(d.y + d.h / 2, 0), H), dy: "0.35em", class: "lab"});
     const v = el("tspan", {class: "v"}, t); v.textContent = d.v + " "; const n = el("tspan", {}, t); n.textContent = d.n; });
   if ($("flow-desc")) $("flow-desc").textContent = `${F.found} roles found: ${F.applied} applied, ${F.queued} queued, ${F.held} on hold, ${F.passed} passed or closed. Of those applied: ${F.waiting} awaiting a response, ${F.rejected} not moving forward, ${F.screened} reached a recruiter screen (${F.active} active, ${F.rejectedAfter} ended after the screen); callback rate ${Math.round(100 * F.screened / Math.max(1, F.applied))}%.`;
 }
@@ -162,7 +314,7 @@ if ($("resume-doc") && D.resume) {
   $("resume-doc").innerHTML = html;
   COPY["resume-plain"] = plainResume(D.resume.md);
   const bullets = (D.resume.md.match(/^- /gm) || []).length;
-  if ($("resume-meta")) $("resume-meta").textContent = `Source: profile/primary-resume.md · last edited ${D.resume.updated} · ${bullets} bullets. This is the full primary resume; tailored resumes pick and reorder from it. Ask Claude to change a line here and every future resume follows.`;
+  if ($("resume-meta")) $("resume-meta").textContent = `Source: profile/primary-resume.md · last edited ${D.resume.updated} · ${bullets} bullets. This is the full primary resume; tailored resumes pick and reorder from it. Ask your agent to change a line here and every future resume follows.`;
 }
 
 // Bio page: cards with counts and copy buttons
@@ -176,6 +328,20 @@ document.addEventListener("click", e => {
   const done = ok => { b.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => { b.textContent = old; }, 1500); };
   try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
 });
+
+// Holds: two per company (roles.html)
+if ($("holds")) {
+  const H = D.holds || [];
+  const f = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+  const slot = s => !s ? `<div class="hslot open">Open</div>` :
+    `<div class="hslot ${esc(s.kind)}">${esc(s.id)} ${esc(s.role)}${s.kind === "queued" ? "<small>queued</small>" : `<small>${s.kind === "counted" ? "counts until" : s.stage === "applied" ? "frees" : esc(s.stage) + " · frees"} ${f(s.frees)}</small>`}</div>`;
+  $("holds").innerHTML = H.length ? H.map(c => {
+    const extra = c.slots.length > 2 ? `<small>+${c.slots.length - 2} more in play</small>` : "";
+    const when = c.eligible === "now" ? `<b class="now">Eligible now</b>` : c.eligible === "queue" ? `<b>When a queued role is sent or dropped</b>` : `<b>Opens ${f(c.eligible)}</b>`;
+    const held = c.held.length > 2 ? `${c.held.length} held: ${c.held.map(h => esc(h.id)).join(", ")}` : c.held.map(h => `${esc(h.id)} ${esc(h.role)}`).join("<br>");
+    return `<div class="hrow"><div class="hco">${esc(c.company)}${extra}</div>${slot(c.slots[0])}${slot(c.slots[1])}<div class="harrow" aria-hidden="true">→</div><div class="hwhen">${when}<span>${held}</span></div></div>`;
+  }).join("") : `<p class="sub">No roles on hold.</p>`;
+}
 
 // Nav counts
 if ($("nav-roles")) $("nav-roles").textContent = `Roles (${roles.filter(r => !r.closed && r.stage !== "sourced").length} open)`;

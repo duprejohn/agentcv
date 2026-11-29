@@ -1,18 +1,38 @@
 #!/usr/bin/env python3
-"""Write dashboard/data.js from pipeline.csv, outreach.csv, agencies.csv and plan/next-actions.json.
-The pages (dashboard.html overview, dashboard/roles.html, dashboard/network.html) and dashboard/app.js + app.css are static;
-run this after any change, then republish the artifact with its files (see AGENTS.md)."""
+"""Write dashboard/data.js from pipeline.csv, outreach.csv, agencies.csv, sprint plans, companies/sweep-filters.txt and
+scripts/holds.py. Active conversations, On deck and agency freshness are derived from each lead's live status on every
+rebuild; plan/next-actions.json only holds undated reminders.
+The pages (dashboard/index.html overview, roles.html, network.html, resume.html, bio.html) and dashboard/app.js + app.css
+are static; run this after any change, then republish the artifact with its files (see AGENTS.md)."""
 import csv, json, re, datetime, pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / "scripts"))
-import agency_config
-cfg = agency_config.load()
+import agency_config as ac
+cfg = ac.load()
+_f = ac.filters()
+_set = ac.settings(_f)
 today = datetime.date.today().isoformat()
 CLOSED = {"rejected", "passed", "withdrawn", "declined"}
+FLOOR_K = _set["pay floor"] // 1000  # dashboard flags roles whose listed pay starts below the floor; 0 = off
 
 def pay_low(comp):
     nums = [int(n) for n in re.findall(r"\$(\d+)K", comp)]
-    return bool(nums) and bool(cfg["pay_floor_k"]) and min(nums) < cfg["pay_floor_k"]
+    return bool(nums) and bool(FLOOR_K) and min(nums) < FLOOR_K
+
+def desk_title():
+    """"<first name>'s agentCV" from the primary resume's first line ("# Name | Tagline"); desk_title in
+    profile/config.json overrides it (the old default "Search Desk" counts as unset)."""
+    t = (cfg.get("desk_title") or "").strip()
+    if t and t != "Search Desk": return t
+    for p in ("profile/primary-resume.md", "profile/master-resume.md"):
+        f = root / p
+        if f.exists():
+            for line in f.read_text(encoding="utf-8").splitlines():
+                if line.startswith("# "):
+                    first = line[2:].split("|")[0].strip().split(" ")[0]
+                    if first and not first.startswith(("[", "<")): return f"{first}'s agentCV"
+                    break
+    return "agentCV"
 
 roles = [{
     "co": r["company"], "role": r["role"], "stage": r["stage"], "fit": int(r["fit"] or 0),
@@ -35,34 +55,137 @@ agencies = [{
     "due": a["next_action_due"] if a["stage"] not in ("skip", "dormant") else "", "note": a["notes"],
 } for a in csv.DictReader(open(root / "agencies.csv", encoding="utf-8"))] if (root / "agencies.csv").exists() else []
 
-# On deck: agenda items + live sprint counts + follow-ups grouped by date
-agenda = json.loads((root / "plan/next-actions.json").read_text()) if (root / "plan/next-actions.json").exists() else {"items": []}
+# ---- Dynamic Overview sections: everything below is derived from each lead's live status ----
 prow = list(csv.DictReader(open(root / "pipeline.csv", encoding="utf-8")))
-ondeck = []
-for it in agenda.get("items", []):
-    if it.get("done"):
-        continue
-    it = dict(it)
-    if it.get("plan"):
-        fname = it["plan"].split("/")[-1]
-        left = [r for r in prow if r["stage"] == "shortlisted" and fname in r["next_action"]]
-        if not left:
-            continue
-        it["count"] = len(left)
-    ondeck.append(it)
-fu = {}
+T = datetime.date.today()
+def dd(s):
+    try: return datetime.date.fromisoformat((s or "")[:10])
+    except ValueError: return None
+def ago(d): return (T - d).days if d else None
+short = lambda c: re.sub(r"\s*\(.*?\)", "", c or "").strip()
+ACTIVE_ROLE = {"recruiter-screen", "interviewing", "final", "offer"}
+
+# Interview checkpoints for live roles. pipeline.csv column `checkpoints`: "screen:2026-10-27;hm:2026-10-29;panel:|status"
+# (a step with no date counts as passed). Without it, the stage decides where the role sits.
+STEPS = [("applied", "Applied"), ("screen", "Recruiter screen"), ("hm", "Hiring manager"), ("panel", "Panel / onsite"), ("offer", "Offer")]
+STAGE_AT = {"recruiter-screen": "screen", "interviewing": "hm", "final": "panel", "offer": "offer"}
+def checkpoints(r):
+    raw = (r.get("checkpoints") or "").strip()
+    done, status = {"applied": r.get("date_applied", "")}, ""
+    if raw:
+        parts, _, status = raw.partition("|")
+        for p in parts.split(";"):
+            if p.strip():
+                k, _, d = p.partition(":"); done[k.strip()] = d.strip()
+    else:
+        at = STAGE_AT.get(r["stage"])
+        for k, _ in STEPS:
+            if k == at: break
+            done.setdefault(k, "")
+    keys = [k for k, _ in STEPS]
+    last = max((keys.index(k) for k in done if k in keys), default=0)
+    if not raw and STAGE_AT.get(r["stage"]): last = keys.index(STAGE_AT[r["stage"]]) - 1
+    steps = []
+    for i, (k, label) in enumerate(STEPS):
+        state = "done" if i <= last else "current" if i == last + 1 else "todo"
+        steps.append({"key": k, "label": label, "state": state, "date": done.get(k, "") if state == "done" else ""})
+    return {"steps": steps, "status": status.strip(), "waitingOn": STEPS[min(last + 1, len(STEPS) - 1)][1]}
+
+# Active conversations: live interview stages, replied/meeting outreach, agencies in conversation. Freshness from last contact.
+hot = []
 for r in prow:
-    if r["stage"] in ("applied", "recruiter-screen") and r["next_action"].lower().startswith("follow up") and r["next_action_due"]:
-        d = datetime.date.fromisoformat(r["next_action_due"])
-        wk = d - datetime.timedelta(days=d.weekday())
-        fu.setdefault(wk, []).append((r["next_action_due"], r["company"].split(" (")[0]))
-for wk, items in sorted(fu.items()):
-    names = sorted(set(c for _, c in items))
-    first = min(d for d, _ in items)
-    ondeck.append({"date": first, "when": f"week of {wk.strftime('%b')} {wk.day}", "kind": "Follow-up", "count": len(items),
-                   "title": f"Follow up on {len(items)} application{'s' if len(items) != 1 else ''}",
-                   "detail": ", ".join(names[:6]) + (f" +{len(names) - 6} more" if len(names) > 6 else "")})
-ondeck.sort(key=lambda x: (x.get("date") is None, x.get("date") or "9999"))
+    if r["stage"] in ACTIVE_ROLE:
+        lc = dd(r["last_contact"]) or dd(r["date_applied"])
+        hot.append({"kind": "Role", "rid": r["id"], "co": short(r["company"]), "what": r["role"], "stage": r["stage"], "link": r["link"],
+                    "last": lc.isoformat() if lc else "", "days": ago(lc), "next": r["next_action"], "due": r["next_action_due"],
+                    **checkpoints(r)})
+if (root / "outreach.csv").exists():
+    for o in csv.DictReader(open(root / "outreach.csv", encoding="utf-8")):
+        if o["stage"] in ("replied", "meeting"):
+            lc = dd(o["last_contact"]) or dd(o["date_sent"])
+            hot.append({"kind": "Network", "co": o["name"], "what": o["purpose"], "stage": o["stage"], "link": "",
+                        "last": lc.isoformat() if lc else "", "days": ago(lc), "next": o["next_action"], "due": o["next_action_due"]})
+if (root / "agencies.csv").exists():
+    for a in csv.DictReader(open(root / "agencies.csv", encoding="utf-8")):
+        if a["stage"] in ("in-conversation", "active"):
+            lc = dd(a["last_contact"])
+            hot.append({"kind": "Agency", "co": a["agency"], "what": a["model"], "stage": a["stage"], "link": a["url"],
+                        "last": lc.isoformat() if lc else "", "days": ago(lc), "next": a["next_action"], "due": a["next_action_due"]})
+for h in hot: h["stale"] = h["days"] is not None and h["days"] > 14
+hot.sort(key=lambda h: (h["stale"], h["days"] if h["days"] is not None else 999))
+
+# On deck: built fresh every rebuild. Nothing here is typed by hand except undated reminders in plan/next-actions.json.
+ondeck = []
+def add(**k): ondeck.append(k)
+# 1) Check-ins for live conversations with a due date
+for h in hot:
+    d = dd(h["due"])
+    if d and T - datetime.timedelta(days=7) <= d <= T + datetime.timedelta(days=7):
+        add(id=f"checkin:{h.get('rid') or h['co']}:{d.isoformat()}", rows=[h["rid"]] if h.get("rid") else [],
+            date=d.isoformat(), when="", kind="Interview" if h["kind"] == "Role" else "Outreach",
+            title=f"{h['co']}: {h['next'][:90]}", detail=f"Last contact {h['days']} days ago" if h["days"] is not None else "")
+# 2) Sprints: any plan/sprint-*.md or plan/wheel-of-pain.md with ids still waiting to be sent
+for pf in sorted((root / "plan").glob("sprint-*.md")) + [root / "plan/wheel-of-pain.md"]:
+    if not pf.exists(): continue
+    ids = set(re.findall(r"^\|\s*\d+\s*\|\s*(\d{3})\s*\|", pf.read_text(encoding="utf-8"), re.M))
+    left = [r for r in prow if r["id"] in ids and r["stage"] == "shortlisted"]
+    if left:
+        name = pf.stem.replace("sprint-", "").replace("-", " ").title()
+        ready = [r for r in left if "applications/1-upcoming" in r["next_action"]]
+        status = f"{len(ready)} ready" + (f", {len(left) - len(ready)} need kits" if len(left) > len(ready) else "")
+        add(id=f"sprint:{pf.name}:{len(left)}", rows=[r["id"] for r in left], date=None, when="Ready to send" if ready else "Kits needed", kind="Sprint", title=f"{name} sprint ({status})",
+            ref=f"plan/{pf.name}", count=len(left),
+            detail=", ".join(f"{short(r['company'])} {r['id']}" + ("" if r in ready else " (no kit)") for r in left[:6]))
+# 3) Kits to build: queued roles with no kit folder yet
+kitless = [r for r in prow if r["stage"] == "shortlisted" and "applications/1-upcoming" not in r["next_action"]]
+if kitless:
+    kitless.sort(key=lambda r: -int(r["fit"] or 0))
+    add(id=f"kits:{len(kitless)}", rows=[], date=None, when="Prep", kind="Prep", title=f"Build kits for {len(kitless)} queued roles", count=len(kitless),
+        detail="Top fit: " + ", ".join(f"{short(r['company'])} {r['id']}" for r in kitless[:6]) + ' · say "prep tomorrow"')
+# 4) Follow-ups: overdue (split into recent vs. long-silent) and the next two weeks
+fus = [r for r in prow if r["stage"] == "applied" and dd(r["next_action_due"])]
+over = [r for r in fus if dd(r["next_action_due"]) < T]
+silent = [r for r in over if ago(dd(r["date_applied"]) or T) > 30]
+recent_over = [r for r in over if r not in silent]
+if recent_over:
+    add(id="fu:" + "-".join(sorted(r["id"] for r in recent_over)), rows=[r["id"] for r in recent_over], followup=True,
+        date=min(r["next_action_due"] for r in recent_over), when="Overdue", kind="Follow-up", count=len(recent_over),
+        title=f"Follow up on {len(recent_over)} application{'s' if len(recent_over) != 1 else ''}",
+        detail=", ".join(sorted({short(r["company"]) for r in recent_over}))[:220])
+if silent:
+    add(id="fu:" + "-".join(sorted(r["id"] for r in silent)), rows=[r["id"] for r in silent], followup=True,
+        date=None, when="Clean up", kind="Follow-up", count=len(silent),
+        title=f"Close out {len(silent)} applications with no reply in 30+ days",
+        detail='Say "check my inbox" first, then mark the rest no-response. ' + ", ".join(sorted({short(r["company"]) for r in silent}))[:160])
+soon = {}
+for r in fus:
+    d = dd(r["next_action_due"])
+    if T <= d <= T + datetime.timedelta(days=14):
+        wk = d - datetime.timedelta(days=d.weekday()); soon.setdefault(wk, []).append(r)
+for wk, rs in sorted(soon.items()):
+    add(id="fu:" + "-".join(sorted(r["id"] for r in rs)), rows=[r["id"] for r in rs], followup=True,
+        date=min(r["next_action_due"] for r in rs), when=f"Week of {wk.strftime('%b')} {wk.day}", kind="Follow-up", count=len(rs),
+        title=f"Follow up on {len(rs)} application{'s' if len(rs) != 1 else ''}", detail=", ".join(sorted({short(r["company"]) for r in rs}))[:220])
+# 5) Holds: eligible now, or opening in the next 14 days (from scripts/holds.py, added below)
+# 6) Undated reminders kept by hand in plan/next-actions.json (only kind Reminder/Consulting/Outreach without a date, not done)
+agenda = json.loads((root / "plan/next-actions.json").read_text()) if (root / "plan/next-actions.json").exists() else {"items": []}
+for it in agenda.get("items", []):
+    if it.get("done") or it.get("date") or it.get("plan") or it.get("kind") in ("Sprint", "Interview", "Prep"): continue
+    add(id="rem:" + re.sub(r"[^a-z0-9]+", "-", it.get("title", "").lower())[:60], rows=[], date=None, when="Anytime", kind="Reminder",
+        title=it.get("title", ""), detail=it.get("detail", ""))
+
+# Agency freshness
+agfresh = {}
+if (root / "agencies.csv").exists():
+    A = [a for a in csv.DictReader(open(root / "agencies.csv", encoding="utf-8")) if a["stage"] not in ("skip", "dormant")]
+    reg = [a for a in A if a["stage"] == "registered"]
+    quiet = [a for a in reg if (ago(dd(a["last_contact"])) or 999) > 30]
+    agfresh = {"registered": len(reg), "quiet": len(quiet), "quietNames": [a["agency"].split(" (")[0] for a in quiet],
+               "toRegister": sum(a["stage"] == "to-register" for a in A),
+               "lastTouch": max((a["last_contact"] for a in A if a["last_contact"]), default="")}
+    if quiet:
+        add(id="agnudge:" + str(len(quiet)) + ":" + T.strftime("%Y-%W"), rows=[], date=None, when="This week", kind="Outreach", count=len(quiet), title=f"Nudge {len(quiet)} agencies quiet for 30+ days",
+            detail=", ".join(agfresh["quietNames"][:6]) + (f" +{len(quiet) - 6} more" if len(quiet) > 6 else ""))
 
 # Funnel flow (Sankey): found -> passed / held / queued / applied -> no response / rejected / screened -> active / rejected after screen
 SCREEN_STAGES = {"recruiter-screen", "interviewing", "final", "offer", "accepted", "declined"}
@@ -114,7 +237,50 @@ if not mr.exists() and (root / "profile/master-resume.md").exists():  # copies f
 resume = {"md": re.sub(r"<!--.*?-->", "", mr.read_text(encoding="utf-8"), flags=re.S).strip(),
           "updated": datetime.date.fromtimestamp(mr.stat().st_mtime).isoformat()}
 
-data = {"title": cfg["desk_title"], "subtitle": cfg["desk_subtitle"], "today": today, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
+
+# Search profile (Overview header): what the sweep and LinkedIn intake are filtering on right now
+_li = [l for l in (root / "companies/linkedin-searches.txt").read_text(encoding="utf-8").splitlines() if l.startswith("http")] if (root / "companies/linkedin-searches.txt").exists() else []
+_boards = json.loads((root / "companies/ats-boards.json").read_text()) if (root / "companies/ats-boards.json").exists() else {}
+search = {
+    "roles": _f.get("profile roles", []),
+    "levels": "; ".join(_f.get("profile levels", [])),
+    "industries": _f.get("profile industries", []),
+    "where": _f.get("profile where", []),
+    "pay": (f"${_set['pay floor']:,} floor on posted pay" if _set["pay floor"] else "No pay floor set") + (" · " + "; ".join(_f.get("profile pay target", [])) if _f.get("profile pay target") else ""),
+    "fresh": f"Posted in the last {_set['max age days']} days",
+    "backlog": f"2 per company per {_set['backlog window days']} days (extras backlogged)",
+    "skip": _f.get("skip companies", []) + _f.get("skip linkedin companies", []),
+    "payFloor": _set["pay floor"], "payTarget": _f.get("profile pay target", []),
+    "maxAge": _set["max age days"], "backlogDays": _set["backlog window days"],
+    "skipBoards": _f.get("skip companies", []), "skipLinkedin": _f.get("skip linkedin companies", []),
+    "avoid": _f.get("profile avoid", []),
+    "keepCount": len(_f.get("keep titles", [])), "dropCount": len(_f.get("drop titles", [])),
+    "linkedin": len(_li), "boards": sum(len(v) for v in _boards.get("industries", {}).values()) + len(_boards.get("workday", [])),
+    "files": ["companies/sweep-filters.txt", "companies/linkedin-searches.txt", "profile/targets.md"],
+}
+
+def ckey_(s): return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+import importlib.util as _iu
+_spec = _iu.spec_from_file_location("holds", root / "scripts" / "holds.py"); _holds = _iu.module_from_spec(_spec); _spec.loader.exec_module(_holds)
+holds = _holds.queue(list(csv.DictReader(open(root / "pipeline.csv", encoding="utf-8"))))
+_now = [c for c in holds if c["eligible"] == "now"]
+if _now:
+    ondeck.append({"id": "holdsnow:" + "-".join(sorted(h["id"] for c in _now for h in c["held"])), "rows": [h["id"] for c in _now for h in c["held"]],
+                   "date": None, "when": "Eligible now", "kind": "Prep", "count": sum(len(c["held"]) for c in _now),
+                   "title": f"Held roles you can pursue now at {len(_now)} companies",
+                   "detail": ", ".join(c["company"] for c in _now) + " · see Roles → Holds"})
+for c in holds:
+    if c["eligible"] not in ("now", "queue") and dd(c["eligible"]) <= T + datetime.timedelta(days=14):
+        ondeck.append({"id": f"holdopen:{ckey_(c['company'])}:{c['eligible']}", "rows": [h["id"] for h in c["held"]],
+                       "date": c["eligible"], "when": "", "kind": "Prep", "count": len(c["held"]),
+                       "title": f"{c['company']}: hold opens ({len(c['held'])} role{'s' if len(c['held']) != 1 else ''})",
+                       "detail": "Pick the best " + ("two" if len(c["held"]) > 1 else "one") + ": " + ", ".join(h["id"] for h in c["held"])})
+# Items skipped from the dashboard and already applied (scripts/apply_dismissals.py keeps this file)
+_dis = json.loads((root / "plan/dismissed.json").read_text()) if (root / "plan/dismissed.json").exists() else {}
+ondeck[:] = [o for o in ondeck if o.get("id") not in _dis]
+KORDER = {"Interview": 0, "Outreach": 1, "Sprint": 2, "Follow-up": 3, "Prep": 4, "Reminder": 5}
+ondeck.sort(key=lambda x: (x.get("date") is None, x.get("date") or "9999", KORDER.get(x.get("kind"), 9)))
+data = {"title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
 (root / "dashboard").mkdir(exist_ok=True)
 (root / "dashboard/data.js").write_text("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 print(f"dashboard: {len(roles)} roles, {len(outreach)} outreach, {len(agencies)} agencies, {len(ondeck)} on deck, {today}")

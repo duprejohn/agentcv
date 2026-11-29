@@ -6,6 +6,50 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
+## 0.10.0 (2026-11-29)
+### What's new
+- **"Start the day."** One command now runs the morning intake before your card: inbox check, LinkedIn searches, board
+  sweep, anything you queued on the dashboard, and hold dates. Then you get today's card with a short "New since
+  yesterday" section. "Start my morning" still works.
+- **Inbox status check** ("check my inbox"), inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s
+  job-search agent setup. If your email is connected, your agent reads subject lines and snippets only (never full
+  emails), and `scripts/inbox_check.py` matches them to your pipeline. You get a list of proposed updates (who's not
+  moving forward, who wants an interview) and approve it before anything changes.
+- **Editable sweep filters** in `companies/sweep-filters.txt`: your search in plain words (titles to keep and drop,
+  OK locations, where hybrid or on-site is fine, companies to skip, pay floor, posting age). Also inspired by Mariia Bubley.
+- **A tighter sweep.** It now checks the real workplace type (Ashby and Lever report hybrid and on-site), posting age,
+  the posted pay floor, and reposts (same company and title). Roles at companies where you already have two
+  applications go to a Backlog list instead of disappearing. Also inspired by Mariia Bubley.
+- **LinkedIn searches instead of alert emails.** Your agent opens your saved searches (`companies/linkedin-searches.txt`)
+  in its browser and reads one short line per job. That costs about a tenth of the tokens of a single alert email.
+  `scripts/linkedin_jobs.py` then drops anything seen before, already in your pipeline, or off target. Also inspired by
+  Mariia Bubley.
+- **Eligible-again dates for holds.** `scripts/holds.py` works out when each role held under the two-per-company rule
+  can go out. Rejections free a slot, except at employers whose own limit counts every application, and queued roles
+  count too. The Roles page shows each company's two slots. Also inspired by Mariia Bubley.
+- **A dashboard that updates itself from every lead's status:**
+  - The title reads "<your first name>'s agentCV".
+  - A Search criteria panel shows what you're looking for. Add or remove values right on the page: Claude turns your
+    words into one change, you confirm it, and your agent applies it at "start the day" (or when you say "apply my edits").
+  - Active conversations move along checkpoints (screen → hiring manager → panel → offer), closest to an offer first.
+  - On deck is rebuilt every time from your pipeline, sprint plans, holds and agencies, and each item has a Skip button.
+  - The funnel is now a shorter "Field report".
+
+### Steps for existing users
+1. **Add a `checkpoints` column** at the end of pipeline.csv (empty for every row), without losing data. Then, for each
+   role past "applied", fill it in from the notes, e.g. `screen:2026-11-10;hm:2026-11-20|Waiting on panel invite`.
+2. **Create `companies/sweep-filters.txt`** from the template in this release (download it from the repo's
+   `companies/` folder). Fill it from `profile/config.json` "search" and `profile/targets.md`: title words, exclusions,
+   locations, `[workday terms]`, and the pay floor (`pay_floor_k` × 1000). Show the user the result before saving.
+   Until this file exists, the sweep keeps using config.json.
+3. **Optional:** create `companies/linkedin-searches.txt` with 2–6 LinkedIn search URLs (see the template), if your agent
+   can use a browser where the user is signed in to LinkedIn.
+4. **On deck:** dated items, sprints and interviews in `plan/next-actions.json` no longer show (they're built from your
+   pipeline now). Keep only undated reminders there.
+5. **Publishing the dashboard in Claude:** republish with the capabilities listed in AGENTS.md ("Dashboard") so Skip and
+   Search criteria edits work. If `desk_title` in profile/config.json is "Search Desk", clear it to get the new title.
+6. Rebuild the dashboard (`python3 scripts/build_dashboard.py`).
+
 ## 0.9.4 (2026-11-25)
 ### What's new
 - **Callback rate on the dashboard.** The Overview's Pipeline row now ends with your callback rate: roles that reached a
