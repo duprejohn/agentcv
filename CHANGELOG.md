@@ -28,7 +28,7 @@ Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/upda
   can go out. Rejections free a slot, except at employers whose own limit counts every application, and queued roles
   count too. The Roles page shows each company's two slots. Also inspired by Mariia Bubley.
 - **A dashboard that updates itself from every lead's status:**
-  - The title reads "<your first name>'s agentCV Dashboard".
+  - The title reads "Your-first-name's agentCV Dashboard" (for example "Jordan's agentCV Dashboard").
   - A Search criteria panel shows what you're looking for. Add or remove values right on the page: Claude turns your
     words into one change, you confirm it, and your agent applies it at "start the day" (or when you say "apply my edits").
   - Active conversations move along checkpoints (screen → hiring manager → panel → offer), closest to an offer first.
