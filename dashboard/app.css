@@ -83,7 +83,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fit i.on{background:var(--ink)}
 .pay-low{color:var(--warn)}
 .note{font-size:13px;color:var(--muted);margin-top:3px}
-tr.closed td{opacity:.6}
+tr.closed td,tr.closed td *{color:var(--muted)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .list li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -155,7 +155,7 @@ button.copy:hover,button.copy:focus-visible{border-color:var(--accent)}
 .hco{font-weight:600}
 .hco small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 .hslot{border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.35;min-height:38px;min-width:0;overflow-wrap:anywhere}
-.hslot small{display:block;opacity:.85;font-variant-numeric:tabular-nums}
+.hslot small{display:block;font-variant-numeric:tabular-nums}
 .hk.applied,.hslot.applied{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
 .hk.counted,.hslot.counted{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
 .hk.queued,.hslot.queued{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent)}
