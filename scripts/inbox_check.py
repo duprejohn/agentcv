@@ -40,6 +40,8 @@ def company_keys(name):
     for k in list(keys):
         first = k.split()[0]
         if len(first) >= 4 and first not in GENERIC and first not in keys: keys.append(first)
+        # the name run together, as in email domains ("Maven Clinic" -> "mavenclinic", matching @mavenclinic.com)
+        if " " in k and k.replace(" ", "") not in keys: keys.append(k.replace(" ", ""))
     return keys
 
 def classify(text):

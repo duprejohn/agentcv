@@ -10,7 +10,7 @@ Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/upda
 ### What's new
 - **"Start the day."** One command now runs the morning intake before your card: inbox check, LinkedIn searches, board
   sweep, anything you queued on the dashboard, and hold dates. Then you get today's card with a short "New since
-  yesterday" section. "Start my morning" still works.
+  yesterday" section, and opens your dashboard. "Start my morning" still works.
 - **Inbox status check** ("check my inbox"), inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s
   job-search agent setup. If your email is connected, your agent reads subject lines and snippets only (never full
   emails), and `scripts/inbox_check.py` matches them to your pipeline. You get a list of proposed updates (who's not

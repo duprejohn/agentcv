@@ -180,6 +180,9 @@ front (Mon agencies, Tue contract/consulting, Wed LinkedIn, Thu network, Fri rev
   7. **Today's card** from `plan/<date>.md` (create it if missing): a short "New since yesterday" section (replies, new
      leads, holds now eligible or opening this week) above what's due, what's ready, and the day's front. Rebuild and
      republish the dashboard.
+  8. **Open the dashboard** so the user starts the day there. In Claude apps with Artifacts: close every browser tab you
+     used for this run first (a browser pane left open stays in front and hides the dashboard), show the artifacts pane,
+     then open the dashboard as your last step. Elsewhere, tell the user to open `dashboard/index.html`.
 - During the block, do NOT start research, sourcing, or tooling. Log "park: …" items in the Parking Lot.
 - **"done: X"** → update pipeline.csv + log.md. **"done for today"** → write tomorrow's card.
   **"prep tomorrow"** → build materials for triage "yes" leads, draft due follow-ups, verify postings are open.
