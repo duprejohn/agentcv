@@ -13,7 +13,7 @@ const ORDER = {offer:0,final:1,interviewing:2,"recruiter-screen":3,applied:4,sho
 const stageLabel = s => ({rejected: "not moving forward", "recruiter-screen": "recruiter screen"}[s] || s);
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
 
-if ($("stamp")) $("stamp").innerHTML = `Updated ${esc(TODAY)} · <a href="https://agentcv.github.io/feedback.html" target="_blank" rel="noopener">Send feedback<span class="sr"> (opens a new tab)</span></a>`;
+if ($("stamp")) $("stamp").innerHTML = `<span>Updated ${esc(TODAY)}</span><a href="https://agentcv.github.io/feedback.html" target="_blank" rel="noopener">Send feedback<span class="sr"> (opens a new tab)</span></a>`;
 if (D.title && $("desk-title")) { $("desk-title").textContent = D.title; document.title = document.title.replace("agentCV", D.title); }
 if ($("desk-sub")) { $("desk-sub").textContent = D.subtitle || ""; $("desk-sub").hidden = !D.subtitle; }
 
