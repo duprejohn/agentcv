@@ -14,6 +14,36 @@ const stageLabel = s => ({rejected: "not moving forward", "recruiter-screen": "r
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
 
 if ($("stamp")) $("stamp").innerHTML = `<span>Updated ${esc(TODAY)}</span><a href="https://agentcv.github.io/feedback.html" target="_blank" rel="noopener">Send feedback<span class="sr"> (opens a new tab)</span></a>`;
+// Version: this copy's agentCV version and the newest one on GitHub (from the last rebuild; rechecked live when the page
+// can reach GitHub). "Check for updates" rechecks, then copies "update agentCV" for the user to paste into their agent,
+// which runs the update routine in AGENTS.md (it asks before changing anything).
+if ($("stamp") && D.version && D.version.current) {
+  const V = D.version, vkey = v => String(v || "").split(".").map(n => parseInt(n, 10) || 0);
+  const newer = (a, b) => { const x = vkey(a), y = vkey(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  let latest = V.latest || "";
+  const fb = $("stamp").querySelector("a");
+  const box = document.createElement("span"); box.className = "ver";
+  if (fb) $("stamp").insertBefore(box, fb); else $("stamp").appendChild(box);
+  const draw = note => {
+    const st = !latest ? `<span class="vst">latest unknown</span>` : newer(latest, V.current)
+      ? `<span class="vst up">Update available: ${esc(latest)}</span>` : `<span class="vst ok">Up to date</span>`;
+    box.innerHTML = `<span>agentCV ${esc(V.current)}</span>${st}<button type="button" class="vbtn" data-upd="1">Check for updates</button><span class="sr" aria-live="polite">${esc(note || "")}</span>`;
+  };
+  const live = () => !V.repo ? Promise.resolve() : fetch(`https://raw.githubusercontent.com/${V.repo}/main/VERSION`, {cache: "no-store"})
+    .then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (/^\d+\.\d+\.\d+$/.test(t)) latest = t; }).catch(() => {});
+  draw();
+  live().then(() => draw());
+  box.addEventListener("click", async e => {
+    const b = e.target.closest("button[data-upd]"); if (!b) return;
+    await live();
+    const msg = newer(latest, V.current) ? `Update ${latest} is available. Copied “update agentCV”: paste it into your chat with your agent.`
+      : `You're on the latest version. Copied “update agentCV” in case you want your agent to double-check.`;
+    let copied = false; try { await navigator.clipboard.writeText("update agentCV"); copied = true; } catch (err) {}
+    draw(copied ? msg : `Tell your agent: “update agentCV”.`);
+    const nb = box.querySelector("button[data-upd]"); nb.textContent = copied ? "Copied: paste in chat" : "Say “update agentCV”"; nb.focus();
+    setTimeout(() => { const x = box.querySelector("button[data-upd]"); if (x) x.textContent = "Check for updates"; }, 4000);
+  });
+}
 if (D.title && $("desk-title")) { $("desk-title").textContent = D.title; document.title = document.title.replace("agentCV", D.title); }
 if ($("desk-sub")) { $("desk-sub").textContent = D.subtitle || ""; $("desk-sub").hidden = !D.subtitle; }
 

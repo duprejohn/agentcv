@@ -298,3 +298,15 @@ button.reveal:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .stamp a{font:600 12px/1.5 var(--sans);padding:3px 11px;border-radius:99px;background:#c2410c;color:#fff;text-decoration:none}
 .stamp a:hover{background:#9a3412}
 .stamp a:focus-visible{outline:2px solid #c2410c;outline-offset:2px}
+.ver{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--muted)}
+.vst{font:600 12px var(--sans)}
+.vst.ok{color:var(--good)}
+.vst.up{color:var(--accent)}
+.vbtn{font:600 12px/1.5 var(--sans);padding:3px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.vbtn:hover{border-color:var(--accent);color:var(--accent)}
+.vbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.stamp{flex-wrap:wrap;justify-content:flex-end}}
+/* Top-right line (updated date, version, feedback) sits on its own row above the title so it never overlaps it */
+header .stamp{position:static;order:-1;width:100%;justify-content:flex-end;flex-wrap:wrap}
+header h1{padding-right:0}
+.ver::before{content:"\00B7";color:var(--muted)}

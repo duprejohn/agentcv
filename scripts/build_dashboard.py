@@ -280,7 +280,21 @@ _dis = json.loads((root / "plan/dismissed.json").read_text()) if (root / "plan/d
 ondeck[:] = [o for o in ondeck if o.get("id") not in _dis]
 KORDER = {"Interview": 0, "Outreach": 1, "Sprint": 2, "Follow-up": 3, "Prep": 4, "Reminder": 5}
 ondeck.sort(key=lambda x: (x.get("date") is None, x.get("date") or "9999", KORDER.get(x.get("kind"), 9)))
-data = {"title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
+# Version: this copy's VERSION, and the newest VERSION on GitHub (the same source "update agentCV" uses). The page also
+# rechecks GitHub when it opens, if the host allows it. A failed check just leaves "latest" empty.
+def _versions():
+    import urllib.request
+    cur = (root / "VERSION").read_text(encoding="utf-8").strip() if (root / "VERSION").exists() else ""
+    try: repo = json.loads((root / "scripts/manifest.json").read_text()).get("repo", "")
+    except Exception: repo = ""
+    latest = ""
+    if repo and "--offline" not in sys.argv:
+        try:
+            with urllib.request.urlopen(f"https://raw.githubusercontent.com/{repo}/main/VERSION", timeout=5) as r:
+                latest = r.read().decode().strip()[:20]
+        except Exception: pass
+    return {"current": cur, "latest": latest, "repo": repo, "checked": today if latest else ""}
+data = {"version": _versions(), "title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
 (root / "dashboard").mkdir(exist_ok=True)
 (root / "dashboard/data.js").write_text("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 print(f"dashboard: {len(roles)} roles, {len(outreach)} outreach, {len(agencies)} agencies, {len(ondeck)} on deck, {today}")

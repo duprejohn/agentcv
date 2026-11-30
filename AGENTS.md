@@ -245,6 +245,9 @@ Inspired by Mariia Bubley (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
    10 days), and the one or two highest-leverage things to do today. Add a one-line reminder of what's in `backlog.md`.
 
 ## Updating agentCV
+The dashboard's top line shows this copy's version and the newest one on GitHub (checked at each rebuild, and again
+when the page opens if it can reach GitHub). Its **Check for updates** button copies "update agentCV" for the user to
+paste here.
 When the user says "update agentCV" (or the old "update agent.cv", or "check for updates"):
 1. Run `python3 scripts/update.py check`. If there's an update, tell the user in plain words what's new (from the
    changelog), including any "Steps for existing users".

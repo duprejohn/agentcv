@@ -141,7 +141,8 @@ less tested than Claude; please report what works and what doesn't in GitHub Iss
   future session follows it.
 
 ## Getting updates
-agentCV improves over time. To get the latest version, tell Claude **"update agentCV."** Claude will:
+agentCV improves over time. The dashboard shows your version and the newest one, with a **Check for updates** button.
+To get the latest version, tell Claude **"update agentCV."** Claude will:
 1. Check this repo for a newer version and explain what changed (see [`CHANGELOG.md`](CHANGELOG.md)).
 2. Show you exactly which files would change, and wait for your OK.
 3. Replace only the project's own files: scripts, dashboard pages, templates and this manual. Your profile, resumes,
