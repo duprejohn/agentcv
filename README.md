@@ -21,7 +21,7 @@ every lead on a pipeline and dashboard. You make every decision and press every 
 It started as John DuPre's personal setup during his own 2026 job search and grew into a system over a few months of
 real use. This is that system with the personal data taken out, shared so other job seekers can skip the trial and error.
 
-> Built with and for Claude; also runs on OpenAI Codex (experimental). Not affiliated with or endorsed by Anthropic or OpenAI.
+> Coded with Claude, and built for it; also runs on OpenAI Codex (experimental). Not affiliated with or endorsed by Anthropic or OpenAI.
 
 ## How it works
 - **`AGENTS.md` is the operating manual.** Your AI agent reads it at the start of every session (`CLAUDE.md` points Claude
