@@ -3,7 +3,7 @@ import json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULTS = {
-    "desk_title": "",                     # dashboard heading override; empty = "<first name>'s agentCV" from the primary resume
+    "desk_title": "",                     # dashboard heading override; empty = "<first name>'s agentCV Dashboard" from the primary resume
     "desk_subtitle": "",                  # one line under it: target roles, location, pay floor
     "pay_floor_k": 0,                     # older pay floor ($K); companies/sweep-filters.txt [settings] pay floor wins
     "recent_employers": 0,                # resumes show this many most-recent employers in full; older ones use the

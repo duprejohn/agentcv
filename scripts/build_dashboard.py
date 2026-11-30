@@ -20,7 +20,7 @@ def pay_low(comp):
     return bool(nums) and bool(FLOOR_K) and min(nums) < FLOOR_K
 
 def desk_title():
-    """"<first name>'s agentCV" from the primary resume's first line ("# Name | Tagline"); desk_title in
+    """"<first name>'s agentCV Dashboard" from the primary resume's first line ("# Name | Tagline"); desk_title in
     profile/config.json overrides it (the old default "Search Desk" counts as unset)."""
     t = (cfg.get("desk_title") or "").strip()
     if t and t != "Search Desk": return t
@@ -30,9 +30,9 @@ def desk_title():
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.startswith("# "):
                     first = line[2:].split("|")[0].strip().split(" ")[0]
-                    if first and not first.startswith(("[", "<")): return f"{first}'s agentCV"
+                    if first and not first.startswith(("[", "<")): return f"{first}'s agentCV Dashboard"
                     break
-    return "agentCV"
+    return "agentCV Dashboard"
 
 roles = [{
     "co": r["company"], "role": r["role"], "stage": r["stage"], "fit": int(r["fit"] or 0),

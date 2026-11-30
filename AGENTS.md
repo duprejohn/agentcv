@@ -279,7 +279,7 @@ profile, house rules, pipeline, applications, plans and logs are never touched.
 The dashboard is how the user tracks the whole search visually, so keep it current: rebuild it after every change to
 pipeline.csv, outreach.csv, agencies.csv, companies/sweep-filters.txt or `plan/next-actions.json`.
 `python3 scripts/build_dashboard.py` writes `dashboard/data.js`. Open `dashboard/index.html` in a browser (Overview,
-Roles, Network, Resume, Bio pages). Edit the source files, never the pages. The title reads "<first name>'s agentCV"
+Roles, Network, Resume, Bio pages). Edit the source files, never the pages. The title reads "<first name>'s agentCV Dashboard"
 (from the primary resume's first line; `desk_title` in profile/config.json overrides it).
 - **Everything on the Overview is derived from live status on each rebuild:** Search criteria (from sweep-filters.txt),
   Pipeline with callback rate, Field report (the funnel), Active conversations (checkpoint tracks), On deck (check-ins,
