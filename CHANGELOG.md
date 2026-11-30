@@ -34,6 +34,8 @@ Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/upda
   - Active conversations move along checkpoints (screen → hiring manager → panel → offer), closest to an offer first.
   - On deck is rebuilt every time from your pipeline, sprint plans, holds and agencies, and each item has a Skip button.
   - The funnel is now a shorter "Field report".
+- **Use your personal account.** The setup guide now says to run agentCV on a personal Claude (Pro or Max) or ChatGPT
+  account, not a work or school one: your search is private, and an employer may be able to see or keep what's in it.
 
 ### Steps for existing users
 1. **Add a `checkpoints` column** at the end of pipeline.csv (empty for every row), without losing data. Then, for each

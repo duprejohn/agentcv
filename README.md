@@ -3,7 +3,7 @@
 *Your CV's agent: a job search agency with one client (you), run on Claude. Built and tested with Claude Opus 5.5.*
 
 ## Quick start
-1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan), sign in, and
+1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), sign in, and
    switch to **Cowork**.
 2. **[Download agentCV 0.10.0 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.10.0/agentcv-0.10.0.zip)** and
    unzip it. In Cowork, choose the `agentcv` folder to work in.
@@ -67,8 +67,8 @@ real use. This is that system with the personal data taken out, shared so other 
 
 ### 1. Set up Claude Cowork
 Cowork is the mode of the Claude desktop app that can work with files on your computer.
-1. **Get a paid Claude plan:** Cowork comes with Pro, Max, Team and Enterprise plans. On Team or Enterprise, your
-   admin may need to turn it on.
+1. **Get a paid Claude plan on your personal account:** Pro or Max. Don't use a work or school account (Team or
+   Enterprise): your job search is private, and your employer may be able to see or keep what's in it.
 2. **Install the Claude desktop app** for Mac or Windows from [claude.com/download](https://claude.com/download), and
    sign in. Keep it updated, especially on Windows.
 3. **Open Cowork:** at the top of the app, switch from **Chat** to **Cowork**.
@@ -112,12 +112,12 @@ while Claude is working with your files. Claude will ask before it runs anything
 folder, run `claude`, and paste the same starter prompt.
 
 **Using OpenAI Codex instead (experimental).** agentCV also runs in [Codex](https://openai.com/codex), OpenAI's coding
-agent, which reads `AGENTS.md` on its own. Open the `agentcv` folder in Codex and paste the same starter prompt. Allow it
+agent, which reads `AGENTS.md` on its own. Sign in with your personal ChatGPT account, not a work or school workspace. Open the `agentcv` folder in Codex and paste the same starter prompt. Allow it
 to run the Python scripts in `scripts/` and, for job sweeps and updates, to reach the internet. Codex support is new and
 less tested than Claude; please report what works and what doesn't in GitHub Issues.
 
 ## Requirements
-- **Claude** with access to a local folder: Cowork in the Claude desktop app (paid plans), or Claude Code. Tailoring
+- **Claude** with access to a local folder: Cowork in the Claude desktop app (a paid plan on your personal account), or Claude Code. Tailoring
   and sourcing use a lot of messages, so a higher plan helps if you apply often.
 - **Model:** built and tested with **Claude Opus 5.5**; use it for everything. Pick it in the app's model menu.
 - **Python 3.9+.** It comes with macOS and most Linux distributions. On Windows, install it from python.org or the
