@@ -38,6 +38,11 @@ Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/upda
     copies "update agentCV" for you to paste to your agent.
 - **Use your personal account.** The setup guide now says to run agentCV on a personal Claude (Pro or Max) or ChatGPT
   account, not a work or school one: your search is private, and an employer may be able to see or keep what's in it.
+- **Callback rate on the dashboard.** The Overview's Pipeline row now ends with your callback rate: roles that reached a
+  recruiter screen or interview, out of everything you applied to (for example "8% · 6 of 77").
+- **Kinder language.** The dashboard and your agent now say "not moving forward" instead of "rejected," and "ended after
+  screen" instead of "rejected after screen." Those bands are gray now, not red. Your pipeline.csv still uses the stage
+  value `rejected`, so nothing in your data changes.
 
 ### Steps for existing users
 1. **Add a `checkpoints` column** at the end of pipeline.csv (empty for every row), without losing data. Then, for each
@@ -53,17 +58,6 @@ Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/upda
 5. **Publishing the dashboard in Claude:** republish with the capabilities listed in AGENTS.md ("Dashboard") so Skip and
    Search criteria edits work. If `desk_title` in profile/config.json is "Search Desk", clear it to get the new title.
 6. Rebuild the dashboard (`python3 scripts/build_dashboard.py`).
-
-## 0.9.4 (2026-11-25)
-### What's new
-- **Callback rate on the dashboard.** The Overview's Pipeline row now ends with your callback rate: roles that reached a
-  recruiter screen or interview, out of everything you applied to (for example "8% · 6 of 77").
-- **Kinder language.** The dashboard and your agent now say "not moving forward" instead of "rejected," and "ended after
-  screen" instead of "rejected after screen." Those bands are gray now, not red. Your pipeline.csv still uses the stage
-  value `rejected`, so nothing in your data changes.
-
-### Steps for existing users
-- None. Say "update agentCV", then rebuild the dashboard (`python3 scripts/build_dashboard.py`).
 
 ## 0.9.3 (2026-11-25)
 ### What's new
