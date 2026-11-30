@@ -5,7 +5,7 @@
 ## Quick start
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), sign in, and
    switch to **Cowork**.
-2. **[Download agentCV 0.10.0 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.10.0/agentcv-0.10.0.zip)** and
+2. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)** and
    unzip it. In Cowork, choose the `agentcv` folder to work in.
 3. **Paste this prompt into Claude:**
 
@@ -78,7 +78,7 @@ The app's layout changes from time to time. If a step doesn't match what you see
 the current version.
 
 ### 2. Get your copy of agentCV
-1. **[Download agentCV 0.10.0 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.10.0/agentcv-0.10.0.zip)**: the
+1. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)**: the
    current release. Unzip it; you get an `agentcv` folder.
 2. Put the `agentcv` folder somewhere private, like your Documents folder. (Updates come through Claude later, so you
    only download once.)
@@ -180,7 +180,7 @@ log.md  backlog.md  board-checks.md  outreach.csv  agencies.csv  rtr.csv
 
 ## Acknowledgments
 - The inbox status check, editable sweep filters, tighter sweep with a backlog, LinkedIn search intake and
-  eligible-again dates for holds (0.10.0) were inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s write-up of her own job-search agent setup.
+  eligible-again dates for holds (0.9.5) were inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s write-up of her own job-search agent setup.
 
 ## License
 MIT. See [LICENSE](LICENSE). Use it, change it, share it. If it helps you land something, pass it on.

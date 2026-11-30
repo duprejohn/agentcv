@@ -6,7 +6,7 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
-## 0.10.0 (2026-11-29)
+## 0.9.5 (2026-11-29)
 ### What's new
 - **"Start the day."** One command now runs the morning intake before your card: inbox check, LinkedIn searches, board
   sweep, anything you queued on the dashboard, and hold dates. Then you get today's card with a short "New since

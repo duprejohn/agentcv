@@ -27,7 +27,7 @@ def load():
     return cfg
 
 
-# ---- companies/sweep-filters.txt: the plain-text search filters (added in 0.10.0) ----
+# ---- companies/sweep-filters.txt: the plain-text search filters (added in 0.9.5) ----
 # One [section] per list, one phrase or pattern per line, "#" starts a comment. The user (or the dashboard's Search
 # criteria panel, through scripts/apply_filter_edits.py) edits it; scripts/sweep.py, linkedin_jobs.py, holds.py and
 # build_dashboard.py read it. Idea credited to Mariia Bubley (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
