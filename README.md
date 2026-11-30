@@ -1,6 +1,7 @@
 # agentCV
 
-*Your CV's agent: a job search agency with one client (you), run on Claude. Built and tested with Claude Opus 5.5.*
+*Your CV's agent: a job search agency with one client (you), run on Claude. Built and tested with Claude Opus 5.5.
+Shared as a free resource, no catch.*
 
 ## Quick start
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), sign in, and
