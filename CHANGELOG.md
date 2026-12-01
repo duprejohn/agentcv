@@ -6,6 +6,12 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
+## Unreleased
+### What's new
+- **Replies are outlines, not drafts.** For emails, LinkedIn messages, follow-ups and thank-you notes, your agent now
+  gives you an outline (who, goal, key points, what to avoid, the ask) and you write the message in your own words.
+  Recruiter templates are outlines too. Ask for a full draft of a specific message if you really want one.
+
 ## 0.9.5 (2026-11-30)
 ### What's new
 - **"Start the day."** One command now runs the morning intake before your card: inbox check, LinkedIn searches, board
