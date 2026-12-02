@@ -7,7 +7,7 @@ Shared as a free resource, no catch.*
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), and sign in.
    Use plain Claude (simplest, any computer) or its **Code** tab, Claude Code (full power, customizable); see the
    [full setup guide](#full-setup-guide) to choose.
-2. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)** and
+2. **[Download agentCV 0.9.6 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.6/agentcv-0.9.6.zip)** and
    unzip it. Start a new chat (or a Code tab session) and give Claude the `agentcv` folder.
 3. **Paste this prompt into Claude:**
 
@@ -88,7 +88,7 @@ The app's layout changes from time to time. If a step doesn't match what you see
 [help center](https://support.claude.com) has the current guides.
 
 ### 2. Get your copy of agentCV
-1. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)**: the
+1. **[Download agentCV 0.9.6 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.6/agentcv-0.9.6.zip)**: the
    current release. Unzip it; you get an `agentcv` folder.
 2. Put the `agentcv` folder somewhere private, like your Documents folder. (Updates come through Claude later, so you
    only download once.)

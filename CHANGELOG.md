@@ -6,11 +6,30 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
-## Unreleased
+## 0.9.6 (2026-12-02)
 ### What's new
+- **Two ways to run it with Claude.** Plain **Claude** (the desktop app) is the simplest: it works the same on a Mac
+  or Windows with nothing else to install. **Claude Code** (the app's Code tab) runs everything on your computer and
+  lets you reshape agentCV however you like. The setup guide, website and starter prompt now cover both.
+- **Your dashboard opens inside Claude** as a private page only you can see. Your agent publishes it the first time,
+  saves its link as `dashboard_url` in `profile/config.json`, and updates that same page after every change.
+- **Job searches work even when scripts can't reach the internet.** Some Claude workspaces have no internet for
+  scripts. Your agent now checks the same job boards with its browser instead of asking you to open a terminal.
+- **Tidier search criteria.** Each target (a role, an industry, a place) is its own tag with its own ×, long tags
+  wrap instead of running into the next column, and the pay floor no longer shows twice. A removal you queued for a
+  tag that's since gone shows as "Already gone."
 - **Replies are outlines, not drafts.** For emails, LinkedIn messages, follow-ups and thank-you notes, your agent now
   gives you an outline (who, goal, key points, what to avoid, the ask) and you write the message in your own words.
   Recruiter templates are outlines too. Ask for a full draft of a specific message if you really want one.
+- **The inbox check catches more.** "The position has been filled" counts as not moving forward, and calendar bookings
+  (Calendly and similar) count as interview steps.
+
+### Steps for existing users
+1. **Split list-like search criteria.** If a `[profile …]` section in `companies/sweep-filters.txt` holds a
+   comma-separated list on one line, put each item on its own line (the dashboard rebuild now warns about these).
+   Show the user the result before saving.
+2. **In Claude:** publish the dashboard as a private page (see AGENTS.md, Dashboard), add `"dashboard_url"` with its
+   link to `profile/config.json`, and open it inside Claude.
 
 ## 0.9.5 (2026-11-30)
 ### What's new
