@@ -7,6 +7,7 @@
 # (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
 
 # ---- What the dashboard shows as your targets (plain words, for you to read) ----
+# One short item per line: each line is its own tag on the dashboard (not a comma-separated list).
 [profile roles]
 # e.g. Product management
 

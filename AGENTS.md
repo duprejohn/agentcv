@@ -45,7 +45,8 @@ one stopped. Go one phase at a time, and get the user's OK before moving on.
    (size, stage, mission), pay floor and target, location and commute, remote/hybrid/in-office, relocation, contract or
    full-time, must-haves, deal-breakers, and what "great" looks like in two years. Write it to `profile/targets.md`.
 2. Turn it into search filters in `companies/sweep-filters.txt` (the comments in the file explain each section): the
-   `[profile …]` lines the dashboard shows, `[keep titles]` and `[drop titles]`, locations, where hybrid or on-site
+   `[profile …]` lines the dashboard shows (one short item per line: each line becomes its own tag, so write
+   "Accounts payable" and "Payroll" on separate lines, never one comma-separated list), `[keep titles]` and `[drop titles]`, locations, where hybrid or on-site
    work is fine, the pay floor and posting age under `[settings]`, and `[workday terms]`. Add 2–6 LinkedIn searches to
    `companies/linkedin-searches.txt` (target titles × remote and the user's area, past 24 hours).
 3. Build the employer lists: target companies into `companies/watchlist.md`; their public Greenhouse, Lever, Ashby and

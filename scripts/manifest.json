@@ -4,7 +4,7 @@
  "branch": "main",
  "files": {
   ".gitignore": "a92ee67187de3d5637789388b9bd12468c6dfe78a0e4213c75c285b35cdeae0e",
-  "AGENTS.md": "90ad4634840ef4df1fb2cae92502ea12e8903cbab127058f339cbdc77000824e",
+  "AGENTS.md": "64fe8ed6eb14dcff51d1691300a67da8a8eb18aad261273136acf5fdebf768ee",
   "CHANGELOG.md": "e4fedd4d0b03eae9385613da2c70847c667b7d5c1735338aa0d6d2556c60ff5f",
   "CLAUDE.md": "9adc54004dca4c3cf8178c8c30663b3baf3e68e4dc519c688e7893fbf9a77370",
   "LICENSE": "84ac31306d38f70fd53f8c082dfda476573e889a602491152afde6e1b79fe5bb",
@@ -12,7 +12,7 @@
   "STARTER-PROMPT.md": "3371ab399b0c7f60e808371fd49846e5993fce706b59ba6e61834fefd655d05a",
   "VERSION": "8780409dbc52c96276102c5a079a7d3e325510d7bf87af5257508ecc088a3730",
   "companies/agencies.md": "450b2451a0386792b7dff4f9c6a40463ad78bb27fa2788269021e94c93d6c016",
-  "dashboard/app.css": "d7270370658ffaf698252aa4ee0e8254058bea32f706c7121d722b095f2725ea",
+  "dashboard/app.css": "b1ed33f6c0167130d0363a72baaf029f04dd4f5e6aa8f4e00488932b93f83106",
   "dashboard/app.js": "023d1efbecf1e897f61baf36d6136af0950beadbb38c26db0c4033a0777e3c8e",
   "dashboard/bio.html": "ac95d591d32565207f59bb7504500a4a1a3f6abcdac514e50cabb5768a2af912",
   "dashboard/index.html": "470e022344514cd37687e5599f1a8e8e10f5999e28a3455a2fa93cf8e71cb4a4",
