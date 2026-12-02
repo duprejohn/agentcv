@@ -37,8 +37,9 @@ real use. This is that system with the personal data taken out, shared so other 
   "start the day" and "done for today", and Claude keeps the cards and the log. "Start the day" first checks your
   inbox for replies, reads your LinkedIn searches, sweeps the job boards and refreshes your holds, then hands you the card.
 - **A pipeline** (`pipeline.csv`) is the single source of truth, from `sourced` through `offer`.
-- **A dashboard doubles as your project tracker.** Claude refreshes it after every change; open `dashboard/index.html`
-  in a browser to see where everything stands at a glance:
+- **A dashboard doubles as your project tracker.** Claude refreshes it after every change. In Claude it's a private
+  page only you can see, opened right inside the Claude app (with other agents, open `dashboard/index.html` in a
+  browser). It shows where everything stands at a glance:
   - **Overview:** your search criteria (edit them right on the page; Claude applies the changes), stage counts with
     your callback rate, a field report (found → applied → screened → active), active conversations that move along
     checkpoints (screen → hiring manager → panel → offer), an "On deck" agenda built fresh from every lead's status

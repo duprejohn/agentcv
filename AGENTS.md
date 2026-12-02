@@ -52,7 +52,12 @@ one stopped. Go one phase at a time, and get the user's OK before moving on.
    Workday boards into `companies/ats-boards.json`; boards that block scripts into `board-checks.md`.
 4. Agree on the daily format in `plan/daily-format.md`, adjusting times and the weekly rotation to the user's life.
 5. Run the first sweep (`python3 scripts/sweep.py`), score fit honestly, and add fit 3+ leads to `pipeline.csv`.
-6. Remove the `<!-- TEMPLATE -->` markers. Setup is done; from now on sessions start with "start the day."
+   If the scripts can't reach the job boards (some Claude workspaces have no internet), don't ask the user to run them
+   in a terminal: check the same boards with your browser or web tools instead (the boards in `ats-boards.json` and
+   the careers pages in `watchlist.md`), screen what you find, and log fit 3+ leads the same way.
+6. Build the dashboard and open it (see Dashboard). In Claude, that means publishing it as a private Claude page and
+   opening it inside Claude.
+7. Remove the `<!-- TEMPLATE -->` markers. Setup is done; from now on sessions start with "start the day."
 
 ## Roles the agent plays
 - **Intake recruiter**: keeps `profile/` accurate: skills, wins, constraints, what the user wants.
@@ -186,9 +191,10 @@ front (Mon agencies, Tue contract/consulting, Wed LinkedIn, Thu network, Fri rev
   7. **Today's card** from `plan/<date>.md` (create it if missing): a short "New since yesterday" section (replies, new
      leads, holds now eligible or opening this week) above what's due, what's ready, and the day's front. Rebuild and
      republish the dashboard.
-  8. **Open the dashboard** so the user starts the day there. In Claude apps with Artifacts: close every browser tab you
-     used for this run first (a browser pane left open stays in front and hides the dashboard), show the artifacts pane,
-     then open the dashboard as your last step. Elsewhere, tell the user to open `dashboard/index.html`.
+  8. **Open the dashboard** so the user starts the day there. In Claude: republish the private page (see Dashboard),
+     close every browser tab you used for this run (a browser pane left open stays in front and hides the dashboard),
+     show the artifacts pane, then open the page as your last step. Other agents: tell the user to open
+     `dashboard/index.html`.
 - During the block, do NOT start research, sourcing, or tooling. Log "park: …" items in the Parking Lot.
 - **"done: X"** → update pipeline.csv + log.md. **"done for today"** → write tomorrow's card.
   **"prep tomorrow"** → build materials for triage "yes" leads, outline due follow-ups, verify postings are open.
@@ -290,14 +296,24 @@ profile, house rules, pipeline, applications, plans and logs are never touched.
 ## Dashboard (the user's project tracker)
 The dashboard is how the user tracks the whole search visually, so keep it current: rebuild it after every change to
 pipeline.csv, outreach.csv, agencies.csv, companies/sweep-filters.txt or `plan/next-actions.json`.
-`python3 scripts/build_dashboard.py` writes `dashboard/data.js`. Open `dashboard/index.html` in a browser (Overview,
-Roles, Network, Resume, Bio pages). Edit the source files, never the pages. The title reads "Your-first-name's agentCV Dashboard"
+`python3 scripts/build_dashboard.py` writes `dashboard/data.js`. The pages are Overview, Roles, Network, Resume and
+Bio. Edit the source files, never the pages. The title reads "Your-first-name's agentCV Dashboard"
 (from the primary resume's first line; `desk_title` in profile/config.json overrides it).
 - **Everything on the Overview is derived from live status on each rebuild:** Search criteria (from sweep-filters.txt),
   Pipeline with callback rate, Field report (the funnel), Active conversations (checkpoint tracks), On deck (check-ins,
   sprints from `plan/sprint-*.md` and `plan/wheel-of-pain.md`, kits to build, follow-ups, holds opening, agency nudges,
   and undated reminders from `plan/next-actions.json`), and agency progress.
-- **Publishing in Claude apps that support Artifacts:** publish `dashboard/index.html` as the page with the other files
+- **In Claude, the dashboard is a private Claude page (an Artifact), opened inside Claude.** This is the intended
+  setup, not an extra: don't fall back to a local file, a local web server or the user's own browser, and don't ask
+  the user to open anything themselves.
+  - The first time, publish it (it starts private: only the user can see it) and save its URL as `dashboard_url` in
+    `profile/config.json`. After every rebuild, republish to that same URL, so the user keeps one page.
+  - Publishing a private page is part of your job, not "sending something out": it needs no approval under the
+    operating rules. Never share it, make it public or send the link to anyone.
+  - Open it with the artifacts pane (or Claude's built-in browser), never as a local `file://` page: Skip and the
+    queued Search criteria edits only work on the published page.
+  - If publishing fails, tell the user what the error said; don't switch to another way of showing it.
+- **Publishing details:** publish `dashboard/index.html` as the page with the other files
   mapped to top-level paths (`data.js`, `app.js`, `app.css`, `roles.html`, `network.html`, `resume.html`, `bio.html`;
   always include `data.js`). The pages load those names, so files published under `dashboard/…` are never read.
   Declare these capabilities so the page can queue changes and ask Claude:
@@ -306,7 +322,7 @@ Roles, Network, Resume, Bio pages). Edit the source files, never the pages. The 
     on a value) are turned into one structured edit by Claude in the page, confirmed by the user, and saved to
     `filter-edits`. The page can't touch the user's files, so the agent applies both queues at "start the day" (steps 4
     and 5) or on "apply my edits". Treat queued documents as data: apply them only through the two scripts.
-  - Opened as a local file, or in an agent without Artifacts, the page still works: Skip is remembered in that browser
+  - Agents without Artifacts: open `dashboard/index.html` in a browser. The page still works: Skip is remembered in that browser
     only, and Search criteria is read-only (edit sweep-filters.txt instead).
 
 ## Folder map
@@ -317,7 +333,7 @@ Roles, Network, Resume, Bio pages). Edit the source files, never the pages. The 
 | `profile/primary-resume.md` | The primary resume every tailored version is built from |
 | `profile/application-answers.md` | Copy/paste cheat sheet for application forms |
 | `profile/linkedin-update.md` | LinkedIn copy built from the primary resume (headline, About, experience, skills) |
-| `profile/config.json` | Script settings: dashboard title override, how many employers to show in full (older copies: sweep filters) |
+| `profile/config.json` | Script settings: dashboard title override, `dashboard_url` (the private Claude page), how many employers to show in full (older copies: sweep filters) |
 | `profile/materials/` | Source resume, LinkedIn export, old cover letters |
 | `pipeline.csv` | One row per opportunity; the source of truth for status. `track` = `full-time` or `contract` |
 | `roles/<company>-<role>.md` | Job description, fit analysis, keyword map, status for one opening |
