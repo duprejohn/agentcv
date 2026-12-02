@@ -259,6 +259,15 @@ search = {
     "files": ["companies/sweep-filters.txt", "companies/linkedin-searches.txt", "profile/targets.md"],
 }
 
+# A [profile …] line that is really a list ("Healthcare, nonprofit, government") shows as one long tag, and its ×
+# removes everything at once. Warn on every rebuild so the agent splits it (one item per line). One comma is fine
+# ("Columbus, OH area"); two or more commas, or a semicolon, means a list.
+for _sec in ("profile roles", "profile industries", "profile where", "profile pay target", "profile avoid"):
+    for _line in _f.get(_sec, []):
+        if ";" in _line or _line.count(",") >= 2:
+            print(f"WARNING Search criteria: [{_sec}] line looks like a list: {_line!r}. Put one item per line in "
+                  "companies/sweep-filters.txt so each gets its own tag, then rebuild.", file=sys.stderr)
+
 def ckey_(s): return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 import importlib.util as _iu
 _spec = _iu.spec_from_file_location("holds", root / "scripts" / "holds.py"); _holds = _iu.module_from_spec(_spec); _spec.loader.exec_module(_holds)

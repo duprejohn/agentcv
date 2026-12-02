@@ -9,22 +9,33 @@
 # ---- What the dashboard shows as your targets (plain words, for you to read) ----
 # One short item per line: each line is its own tag on the dashboard (not a comma-separated list).
 [profile roles]
-# e.g. Product management
+# e.g.
+# Product management
+# Program management
 
 [profile levels]
 # e.g. Senior IC through director
 
 [profile industries]
-# e.g. Healthcare
+# e.g.
+# Healthcare
+# Fintech
 
 [profile where]
-# e.g. Remote (US)
+# e.g.
+# Remote (US)
+# Chicago, IL hybrid
 
 [profile pay target]
-# e.g. $150K+ target
+# Your target, and a contract rate if you take contract work. The floor goes under [settings], not here.
+# e.g.
+# $150K+ target
+# Contract $90/hr+
 
 [profile avoid]
-# e.g. Recorded one-way video interviews
+# e.g.
+# Recorded one-way video interviews
+# Roles without benefits
 
 # ---- Job titles ----
 [keep titles]

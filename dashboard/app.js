@@ -91,12 +91,14 @@ if ($("profile") && D.search) {
   }
   const sec = $("profile").closest("section");
   let edits = {}, ecoll = null, samp;
+  // A queued Remove whose value is no longer a tag (e.g. the list was split into one item per line) has nothing to apply
+  const isGone = e => e.op === "remove" && !Array.from(sec.querySelectorAll(".chip[data-sec]")).some(c => c.dataset.sec === e.section && c.dataset.val.toLowerCase() === String(e.value || "").toLowerCase());
   const queueDraw = () => {
     const list = Object.values(edits).sort((a, b) => String(a.at).localeCompare(String(b.at)));
     const q = $("queued");
     if (q) {
       q.hidden = !list.length;
-      q.innerHTML = list.length ? `<div class="qh">Queued changes (${list.length}) <span class="tip" tabindex="0" role="note" aria-label="${esc(TIP)}" data-tip="${esc(TIP)}">i</span></div><ul>${list.map(e => `<li><span class="ptag">${e.op === "remove" ? "Remove" : e.op === "set" ? "Change" : e.op === "replace" ? "Change" : "Add"}</span> ${esc(e.summary)} <button type="button" class="undo" data-undo="${esc(e.id)}">Undo</button></li>`).join("")}</ul>` : "";
+      q.innerHTML = list.length ? `<div class="qh">Queued changes (${list.length}) <span class="tip" tabindex="0" role="note" aria-label="${esc(TIP)}" data-tip="${esc(TIP)}">i</span></div><ul>${list.map(e => { const gone = isGone(e); return `<li><span class="ptag">${gone ? "Already gone" : e.op === "remove" ? "Remove" : e.op === "set" ? "Change" : e.op === "replace" ? "Change" : "Add"}</span> ${esc(e.summary)}${gone ? ` <span class="fine">That item is no longer on the list, so there's nothing to apply.</span>` : ""} <button type="button" class="undo" data-undo="${esc(e.id)}">${gone ? "Clear" : "Undo"}</button></li>`; }).join("")}</ul>` : "";
     }
     sec.querySelectorAll(".chip[data-sec]").forEach(c => c.classList.toggle("removing", list.some(e => e.op === "remove" && e.section === c.dataset.sec && e.value.toLowerCase() === c.dataset.val.toLowerCase())));
   };
