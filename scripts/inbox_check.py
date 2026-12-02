@@ -19,8 +19,8 @@ OPEN = {"applied", "recruiter-screen", "interviewing", "final", "offer", "shortl
 
 # Keyword rules (edit freely). First match wins, in this order.
 RULES = [
-    ("rejection", r"not (to )?mov(e|ing) forward|move forward with other|moving forward with other|other candidates|decided (not )?to (move|pursue|proceed)|different direction|no longer (considering|being considered)|position has been filled|will not be (moving|proceeding)|not selected|unfortunately, (it'?s|we)|not a match|elected to move forward"),
-    ("interview", r"interview|schedul|availability|next step|phone screen|chat with|meet with|calendar invite|invitation:"),
+    ("rejection", r"not (to )?mov(e|ing) forward|move forward with other|moving forward with other|other candidates|decided (not )?to (move|pursue|proceed)|different direction|no longer (considering|being considered)|position has been filled|(have|has) filled (this|the) (position|role)|role has been filled|will not be (moving|proceeding)|not selected|unfortunately, (it'?s|we)|not a match|elected to move forward"),
+    ("interview", r"interview|schedul|availability|next step|phone screen|chat with|meet with|calendar invite|invitation:|new event:|calendly|booked a time|has scheduled"),
     ("confirmation", r"thank(s| you) for (your )?(applying|application|submitting|your interest)|application (received|submitted)|we('ve| have) received your application|received your application"),
     ("recruiter", r"recruit|opportunit|your background|your profile|role at|position at"),
 ]

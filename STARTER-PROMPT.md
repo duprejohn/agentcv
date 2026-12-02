@@ -3,8 +3,8 @@
 **Before you start:** on your LinkedIn profile, click **More → Save to PDF**, and put that PDF (plus any current
 resume) in this folder's `profile/materials/` folder.
 
-Then open this folder in your AI agent (Claude: the Cowork tab in the Claude desktop app, or Claude Code; or OpenAI
-Codex, experimental) and paste:
+Then open this folder in your AI agent (Claude: the Code tab in the Claude desktop app, or Claude Code in a terminal; Cowork is not yet
+tested; or OpenAI Codex, experimental) and paste:
 
 ---
 

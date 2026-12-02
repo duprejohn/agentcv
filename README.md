@@ -5,9 +5,9 @@ Shared as a free resource, no catch.*
 
 ## Quick start
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), sign in, and
-   switch to **Cowork**.
+   open the **Code** tab (Claude Code). That's where agentCV is built and tested.
 2. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)** and
-   unzip it. In Cowork, choose the `agentcv` folder to work in.
+   unzip it. In the Code tab, start a session in the `agentcv` folder.
 3. **Paste this prompt into Claude:**
 
 > You're my job search agency, and I'm your only client. Read AGENTS.md in this folder: it's your operating manual. This is our first session, so start setup at Phase 1. Read my LinkedIn PDF and resume in profile/materials/, then interview me a few questions at a time. Coach me to a strong primary resume, help me update LinkedIn to match it, and then ask me what jobs and industries I want to target. Don't send, submit or post anything without my explicit OK.
@@ -66,17 +66,18 @@ real use. This is that system with the personal data taken out, shared so other 
 
 ## Full setup guide
 
-### 1. Set up Claude Cowork
-Cowork is the mode of the Claude desktop app that can work with files on your computer.
+### 1. Set up Claude Code
+agentCV is built and tested in Claude Code, using the **Code** tab of the Claude desktop app. You don't need to know
+how to code: you talk to it in plain language. (Cowork, the app's other file mode, should work too but hasn't been
+tested end to end yet; see below.)
 1. **Get a paid Claude plan on your personal account:** Pro or Max. Don't use a work or school account (Team or
    Enterprise): your job search is private, and your employer may be able to see or keep what's in it.
 2. **Install the Claude desktop app** for Mac or Windows from [claude.com/download](https://claude.com/download), and
    sign in. Keep it updated, especially on Windows.
-3. **Open Cowork:** at the top of the app, switch from **Chat** to **Cowork**.
+3. **Open the Code tab** at the top of the app.
 
 The app's layout changes from time to time. If a step doesn't match what you see, Anthropic's
-[Get started with Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) guide has
-the current version.
+[Claude Code](https://claude.com/claude-code) page links to the current guides.
 
 ### 2. Get your copy of agentCV
 1. **[Download agentCV 0.9.5 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.5/agentcv-0.9.5.zip)**: the
@@ -86,15 +87,14 @@ the current version.
 3. **Add your LinkedIn profile:** on your LinkedIn profile page, click **More → Save to PDF**. Put that PDF, and any
    current resume, in `agentcv/profile/materials/`.
 
-### 3. Point Cowork at the folder
-1. In Cowork, start a new task and choose a folder to work in. Pick **Use an existing folder** (the wording may vary)
-   and select your `agentcv` folder.
-2. When Claude asks for access, allow it for **this folder only**. Don't give it your whole home folder or anything
-   with financial documents.
+### 3. Point Claude at the folder
+1. In the Code tab, start a new session and choose your `agentcv` folder (the wording may vary).
+2. Claude asks before it runs a command or changes a file. Read each request: it should only touch this folder.
+   Don't point it at your whole home folder or anything with financial documents.
 3. Claude reads `AGENTS.md`, the agency's operating manual, from the folder.
 
 ### 4. Paste the starter prompt
-Copy this into Cowork and send it (it's also in [`STARTER-PROMPT.md`](STARTER-PROMPT.md)):
+Copy this into Claude and send it (it's also in [`STARTER-PROMPT.md`](STARTER-PROMPT.md)):
 
 > You're my job search agency, and I'm your only client. Read AGENTS.md in this folder: it's your operating manual. This is our first session, so start setup at Phase 1. Read my LinkedIn PDF and resume in profile/materials/, then interview me a few questions at a time. Coach me to a strong primary resume, help me update LinkedIn to match it, and then ask me what jobs and industries I want to target. Don't send, submit or post anything without my explicit OK.
 
@@ -106,11 +106,16 @@ Setup runs in four phases over one to three sessions:
    runs the first search.
 
 ### 5. Every day after that
-Open the same folder in Cowork and say **"start the day."** Say **"done for today"** at the end. Keep the app open
+Open the same folder in the Code tab and say **"start the day."** Say **"done for today"** at the end. Keep the app open
 while Claude is working with your files. Claude will ask before it runs anything new; approve what you're comfortable with.
 
-**Prefer the terminal?** [Claude Code](https://claude.com/claude-code) works too: open a terminal in the `agentcv`
-folder, run `claude`, and paste the same starter prompt.
+**Using Cowork instead?** It should work: switch from **Chat** to **Cowork**, choose the `agentcv` folder, allow
+**this folder only**, and paste the same starter prompt. It hasn't been tested end to end yet (job board sweeps and the
+dashboard especially); please report what breaks in GitHub Issues. Anthropic's
+[Get started with Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) guide covers the app.
+
+**Prefer the terminal?** Claude Code also runs in a terminal: open one in the `agentcv` folder, run `claude`, and
+paste the same starter prompt.
 
 **Using OpenAI Codex instead (experimental).** agentCV also runs in [Codex](https://openai.com/codex), OpenAI's coding
 agent, which reads `AGENTS.md` on its own. Sign in with your personal ChatGPT account, not a work or school workspace. Open the `agentcv` folder in Codex and paste the same starter prompt. Allow it
@@ -118,7 +123,8 @@ to run the Python scripts in `scripts/` and, for job sweeps and updates, to reac
 less tested than Claude; please report what works and what doesn't in GitHub Issues.
 
 ## Requirements
-- **Claude** with access to a local folder: Cowork in the Claude desktop app (a paid plan on your personal account), or Claude Code. Tailoring
+- **Claude** with access to a local folder: Claude Code in the Claude desktop app's Code tab or a terminal (tested), or
+  Cowork (not yet tested end to end). A paid plan on your personal account. Tailoring
   and sourcing use a lot of messages, so a higher plan helps if you apply often.
 - **Model:** built and tested with **Claude Opus 5.5**; use it for everything. Pick it in the app's model menu.
 - **Python 3.9+.** It comes with macOS and most Linux distributions. On Windows, install it from python.org or the
