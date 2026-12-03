@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentCV · Apply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap ap">
+  <header>
+    <div>
+      <h1 id="desk-title">agentCV</h1>
+      <p class="sub" id="desk-sub"></p>
+      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" aria-current="page" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <section aria-labelledby="h-today">
+    <h2 id="h-today">Today</h2>
+    <div class="today" id="ap-today"></div>
+    <div class="prog" id="ap-prog" aria-hidden="true"></div>
+    <p class="sla" id="ap-sla"></p>
+    <div class="sortbar" role="group" aria-label="Sort order"><span>Sort:</span><button type="button" class="pill" data-ap-sort="priority">Priority (fit + SLA)</button><button type="button" class="pill" data-ap-sort="oldest">Oldest first</button><span class="sortwhy" id="ap-sortwhy"></span></div>
+    <p class="apnote" id="ap-note" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="ap-h-cur">
+    <div class="bhead"><h2 id="ap-h-cur">Batch</h2><span class="meta" id="ap-cur-meta"></span></div>
+    <ul class="roles" id="ap-cur"></ul>
+  </section>
+
+  <section aria-labelledby="ap-h-next">
+    <h2 id="ap-h-next">Up next</h2>
+    <div class="later" id="ap-next"></div>
+  </section>
+
+  <p class="lead" id="ap-prepnote"></p>
+
+  <section aria-labelledby="ap-h-done">
+    <h2 id="ap-h-done">Completed batches</h2>
+    <div class="later" id="ap-done"></div>
+  </section>
+
+  <footer>Roles come from kits in <code>applications/1-upcoming/</code> (rebuilt with <code>scripts/build_dashboard.py</code>). Your clicks save to the dashboard; your agent applies them to <code>pipeline.csv</code> with <code>scripts/apply_sync.py</code> on "start the day" or "done".</footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

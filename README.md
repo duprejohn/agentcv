@@ -7,7 +7,7 @@ Shared as a free resource, no catch.*
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), and sign in.
    Use plain Claude (simplest, any computer) or its **Code** tab, Claude Code (full power, customizable); see the
    [full setup guide](#full-setup-guide) to choose.
-2. **[Download agentCV 0.9.6 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.6/agentcv-0.9.6.zip)** and
+2. **[Download agentCV 0.9.7 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.7/agentcv-0.9.7.zip)** and
    unzip it. Start a new chat (or a Code tab session) and give Claude the `agentcv` folder.
 3. **Paste this prompt into Claude:**
 
@@ -88,7 +88,7 @@ The app's layout changes from time to time. If a step doesn't match what you see
 [help center](https://support.claude.com) has the current guides.
 
 ### 2. Get your copy of agentCV
-1. **[Download agentCV 0.9.6 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.6/agentcv-0.9.6.zip)**: the
+1. **[Download agentCV 0.9.7 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.7/agentcv-0.9.7.zip)**: the
    current release. Unzip it; you get an `agentcv` folder.
 2. Put the `agentcv` folder somewhere private, like your Documents folder. (Updates come through Claude later, so you
    only download once.)
@@ -183,7 +183,7 @@ roles/ companies/       research on openings and employers; job board list; agen
 applications/           1-upcoming/<platform>/  →  2-submitted/<date>/  →  3-archive/
 interviews/             prep sheets, debriefs, answer bank
 outreach/               drafted messages, recruiter templates
-plan/                   daily format, daily cards, apply queue, sprint plans
+plan/                   daily format, daily cards, apply queue, apply plans
 dashboard/              open index.html in a browser
 scripts/                the tools above
 log.md  backlog.md  board-checks.md  outreach.csv  agencies.csv  rtr.csv
@@ -192,6 +192,8 @@ log.md  backlog.md  board-checks.md  outreach.csv  agencies.csv  rtr.csv
 ## Acknowledgments
 - The inbox status check, editable sweep filters, tighter sweep with a backlog, LinkedIn search intake and
   eligible-again dates for holds (0.9.5) were inspired by [Mariia Bubley](https://www.linkedin.com/in/mariia-bubley-02b681b6/)'s write-up of her own job-search agent setup.
+- The read-aloud check, stories behind the top bullets and dated references (0.9.7) were inspired by
+  [Rachel Neill](https://www.linkedin.com/in/rachel-neill-227aa526/)'s essay "Resumes are polished fiction."
 
 ## License
 MIT. See [LICENSE](LICENSE). Use it, change it, share it. If it helps you land something, pass it on.

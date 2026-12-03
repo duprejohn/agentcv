@@ -128,6 +128,82 @@ def tailor(spec, events=None):
     return "\n".join(out) + "\n"
 
 
+# ---- Resumes get tested live. Inspired by Rachel Neill (https://www.linkedin.com/in/rachel-neill-227aa526/), "Resumes are polished fiction" ----
+# Every tailored resume's changelog ends with two checks: words the user wouldn't say out loud, and which top bullets have
+# a story behind them. Both are prompts for review, never blockers. A profile with no "## Story bank" yet simply has no
+# stories (every top bullet shows "No story yet").
+BUZZ = ["leverag", "synerg", "utiliz", "spearhead", "best-in-class", "world-class", "cutting-edge", "robust", "seamless",
+        "dynamic", "results-driven", "detail-oriented", "passionate", "thought leader", "move the needle", "holistic",
+        "stakeholder alignment", "drive alignment", "orchestrat", "operationaliz",
+        "ideat", "best practices", "value-add", "paradigm", "game-chang", "innovative", "strategic vision", "proven track record"]
+
+def say_it_out_loud(spec):
+    """Every swapped phrase is something the user may be asked about live, so list them as a checklist, and flag resume-speak."""
+    items = []
+    for r in spec.get("replace", []):
+        items.append(("Wording", r[1]))
+    items += [("Headline", spec.get("headline", "")), ("Summary", spec.get("summary", ""))]
+    lines = ["", "## Say it out loud",
+             "Read each one aloud. If you wouldn't say it that way in an interview, reword it or be ready to explain it.", ""]
+    flagged = 0
+    for where, text in items:
+        hits = sorted({w for w in BUZZ if w in text.lower()})
+        if hits: flagged += 1
+        mark = f" **Sounds like resume-speak:** {', '.join(hits)}" if hits else ""
+        lines.append(f"- [ ] {where}: {text}{mark}")
+    lines.insert(3, f"**{flagged} flagged** for resume-speak · {len(items)} to read aloud" )
+    return lines
+
+def _story_sources():
+    """Named stories the user can tell: answer-bank sections, the profile's story bank and its candidate list."""
+    src = []
+    ab = ROOT / "interviews/answer-bank.md"
+    if ab.exists():
+        cur, buf = None, []
+        for l in ab.read_text(encoding="utf-8").splitlines() + ["## "]:
+            if l.startswith("## "):
+                # general answers (superpower, growth edge, the catch-all list) match everything; only specific stories count
+                if cur and not re.search(r"superpower|growth edge|other common questions", cur, re.I): src.append((cur, " ".join(buf), 3))
+                cur, buf = l[3:].strip(), []
+            else: buf.append(l)
+    prof = ROOT / "profile/candidate-profile.md"
+    if prof.exists():
+        t = prof.read_text(encoding="utf-8")
+        i = t.find("## Story bank")
+        if i >= 0:
+            block = t[i:t.find("\n## ", i + 5)]
+            for l in block.splitlines():
+                m = re.match(r"- \*\*(.+?)\*\*:?(.*)", l) or re.match(r"- (.+)", l)
+                if m: src.append((m.group(1).strip(" :"), l, 2))  # short story-bank entries need fewer shared words
+    return src
+
+STOP = set("about after their there which while would could should these those other every under using across within along "
+           "through including based where first years million users patients product products team teams".split())
+def _words(t): return {w for w in re.findall(r"[a-z][a-z0-9-]{4,}", t.lower()) if w not in STOP}
+
+def story_check(resume_md):
+    """Top two roles' bullets: which have a story behind them? An interviewer will pick from these first."""
+    roles, cur = [], None
+    for l in resume_md.splitlines():
+        if l.startswith("#### "): cur = [l[5:].split(" | ")[0], []]; roles.append(cur)
+        elif l.startswith("- ") and cur is not None: cur[1].append(l[2:])
+    src = [(name, _words(name + " " + body), need) for name, body, need in _story_sources()]
+    lines = ["", "## Stories behind the top bullets",
+             "Interviewers probe the first roles first. Each bullet should have a story you can tell in 60 seconds "
+             "(story bank in profile/candidate-profile.md, answers in interviews/answer-bank.md). Matches are a keyword guess: confirm them.", ""]
+    none = 0
+    for title, bullets in roles[:2]:
+        lines.append(f"**{title}**")
+        for b in bullets:
+            bw = _words(b)
+            ok = [x for x in src if len(bw & x[1]) >= x[2]]
+            best = max(ok, key=lambda x: (len(bw & _words(x[0])), len(bw & x[1])), default=None)  # a title match wins
+            if best: lines.append(f"- {b}\n  → Story: *{best[0]}*")
+            else: none += 1; lines.append(f"- {b}\n  → **No story yet.** Add one, or be ready to talk it through.")
+        lines.append("")
+    lines.insert(3, f"**{none} bullets without a story** in the top two roles")
+    return lines
+
 def changelog(spec, folder):
     """Before / After / Reasoning table of every change from the primary resume, for review before anything is sent.
     Reasons come from spec["why"] (keys: tagline, headline, summary, skills, projects, awards, early, order:<role key>,
@@ -186,6 +262,7 @@ def changelog(spec, folder):
             out += [f"> **Note:** the primary resume has changed since resume.md was built ({drift} lines differ). "
                     "This table shows the changes as the spec would apply them today; check resume.md for the exact text that was sent.", ""]
     out += ["| Before | After | Reasoning |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in rows]
+    out += say_it_out_loud(spec) + story_check(tailor(spec))
     (folder / "changelog.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"wrote changelog.md: {len(rows)} changes, {missing} without a reason")
 

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentCV · Prepare CVs / Resumes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap ap">
+  <header>
+    <div>
+      <h1 id="desk-title">agentCV</h1>
+      <p class="sub" id="desk-sub"></p>
+      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" aria-current="page" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+  <section aria-labelledby="h-today">
+    <h2 id="h-today">Prepare CVs / Resumes</h2>
+    <div class="today" id="ap-today"></div>
+    <p class="sla" id="ap-sla"></p>
+    <div class="sortbar" role="group" aria-label="Sort order"><span>Sort:</span><button type="button" class="pill" data-ap-sort="priority">Priority (fit + SLA)</button><button type="button" class="pill" data-ap-sort="oldest">Oldest first</button><span class="sortwhy" id="ap-sortwhy"></span></div>
+    <p class="apnote" id="ap-note" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="pp-h-review">
+    <div class="bhead"><h2 id="pp-h-review">To review</h2><span class="meta" id="pp-review-meta"></span></div>
+    <p class="lead">Kits your agent built. Read the changes, say the new wording out loud, check the stories and gaps, then approve. Review is recommended, not required: these kits are already on the Apply page, tagged "Not reviewed".</p>
+    <ul class="rv" id="pp-review"></ul>
+  </section>
+
+  <section aria-labelledby="pp-h-build">
+    <div class="bhead"><h2 id="pp-h-build">To build</h2><span class="meta" id="pp-build-meta"></span></div>
+    <p class="lead">Shortlisted roles without a kit. Pick the ones to build and copy the request into chat; each kit shows up under To review and on the Apply page.</p>
+    <div class="bar"><button type="button" class="pill" data-pp-sel="due">Select all due or over</button><button type="button" class="pill" data-pp-sel="none">Clear</button><button type="button" class="act applied" data-pp-buildsel="1">Copy build request</button><span class="copied" id="pp-buildmsg" aria-live="polite"></span></div>
+    <ul class="bgrid" id="pp-build"></ul>
+    <details class="backlog" id="pp-backlog-wrap"><summary id="pp-backlog-sum">Backlog</summary><p class="lead">Shortlisted more than two weeks ago and never built. Many may have closed: build the ones still worth it, mark the rest Do not apply.</p><ul class="bgrid" id="pp-backlog"></ul></details>
+  </section>
+
+  <footer>Kits come from <code>applications/1-upcoming/</code>; review status from <code>plan/kit-reviews.json</code> (rebuilt with <code>scripts/build_dashboard.py</code>). Your clicks save to the dashboard; your agent applies them with <code>scripts/apply_sync.py</code> on "start the day" or "done".</footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

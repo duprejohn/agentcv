@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Write dashboard/data.js from pipeline.csv, outreach.csv, agencies.csv, sprint plans, companies/sweep-filters.txt and
+"""Write dashboard/data.js from pipeline.csv, outreach.csv, agencies.csv, apply plans, companies/sweep-filters.txt and
 scripts/holds.py. Active conversations, On deck and agency freshness are derived from each lead's live status on every
 rebuild; plan/next-actions.json only holds undated reminders.
-The pages (dashboard/index.html overview, roles.html, network.html, resume.html, bio.html) and dashboard/app.js + app.css
+The pages (dashboard/index.html overview, prepare.html, apply.html, followups.html, roles.html, holds.html, network.html,
+resume.html, bio.html) and dashboard/app.js + app.css
 are static; run this after any change, then republish the artifact with its files (see AGENTS.md)."""
 import csv, json, re, datetime, pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -40,6 +41,8 @@ roles = [{
     "where": r["location"], "link": r["link"], "next": r["next_action"],
     "due": r["next_action_due"] if r["stage"] not in CLOSED else "", "note": r["notes"],
     "closed": r["stage"] in CLOSED, "track": r.get("track") or "full-time", "src": r.get("source") or "",
+    "id": r["id"].zfill(3), "found": r["date_found"][:10], "applied": r["date_applied"][:10], "last": r["last_contact"][:10],
+    "contact": r.get("contact") or "",
 } for r in csv.DictReader(open(root / "pipeline.csv", encoding="utf-8"))]
 
 OUT_CLOSED = {"closed", "no-response", "declined"}
@@ -96,7 +99,7 @@ hot = []
 for r in prow:
     if r["stage"] in ACTIVE_ROLE:
         lc = dd(r["last_contact"]) or dd(r["date_applied"])
-        hot.append({"kind": "Role", "rid": r["id"], "co": short(r["company"]), "what": r["role"], "stage": r["stage"], "link": r["link"],
+        hot.append({"kind": "Role", "rid": r["id"], "co": short(r["company"]), "what": r["role"], "stage": r["stage"], "link": r["link"], "track": r.get("track") or "full-time",
                     "last": lc.isoformat() if lc else "", "days": ago(lc), "next": r["next_action"], "due": r["next_action_due"],
                     **checkpoints(r)})
 if (root / "outreach.csv").exists():
@@ -124,16 +127,18 @@ for h in hot:
         add(id=f"checkin:{h.get('rid') or h['co']}:{d.isoformat()}", rows=[h["rid"]] if h.get("rid") else [],
             date=d.isoformat(), when="", kind="Interview" if h["kind"] == "Role" else "Outreach",
             title=f"{h['co']}: {h['next'][:90]}", detail=f"Last contact {h['days']} days ago" if h["days"] is not None else "")
-# 2) Sprints: any plan/sprint-*.md or plan/wheel-of-pain.md with ids still waiting to be sent
-for pf in sorted((root / "plan").glob("sprint-*.md")) + [root / "plan/wheel-of-pain.md"]:
+# 2) Apply plans: any plan/apply-*.md (by platform; plan/sprint-*.md from before 0.9.7 still counts) or
+#    plan/wheel-of-pain.md with ids still waiting to be sent
+for pf in sorted(f for f in list((root / "plan").glob("apply-*.md")) + list((root / "plan").glob("sprint-*.md")) if f.name != "apply-queue.md") + [root / "plan/wheel-of-pain.md"]:
     if not pf.exists(): continue
     ids = set(re.findall(r"^\|\s*\d+\s*\|\s*(\d{3})\s*\|", pf.read_text(encoding="utf-8"), re.M))
     left = [r for r in prow if r["id"] in ids and r["stage"] == "shortlisted"]
     if left:
-        name = pf.stem.replace("sprint-", "").replace("-", " ").title()
-        ready = [r for r in left if "applications/1-upcoming" in r["next_action"]]
+        name = pf.stem.replace("apply-", "").replace("sprint-", "").replace("-", " ").title()
+        kit_ids = {d.name[:3] for d in (root / "applications/1-upcoming").glob("*/[0-9][0-9][0-9]-*") if d.is_dir()}
+        ready = [r for r in left if "applications/1-upcoming" in r["next_action"] or r["id"].zfill(3) in kit_ids]
         status = f"{len(ready)} ready" + (f", {len(left) - len(ready)} need kits" if len(left) > len(ready) else "")
-        add(id=f"sprint:{pf.name}:{len(left)}", rows=[r["id"] for r in left], date=None, when="Ready to send" if ready else "Kits needed", kind="Sprint", title=f"{name} sprint ({status})",
+        add(id=f"apply:{pf.name}:{len(left)}", rows=[r["id"] for r in left], date=None, when="Ready to send" if ready else "Kits needed", kind="Apply", title=f"{name} applications ({status})",
             ref=f"plan/{pf.name}", count=len(left),
             detail=", ".join(f"{short(r['company'])} {r['id']}" + ("" if r in ready else " (no kit)") for r in left[:6]))
 # 3) Kits to build: queued roles with no kit folder yet
@@ -170,7 +175,7 @@ for wk, rs in sorted(soon.items()):
 # 6) Undated reminders kept by hand in plan/next-actions.json (only kind Reminder/Consulting/Outreach without a date, not done)
 agenda = json.loads((root / "plan/next-actions.json").read_text()) if (root / "plan/next-actions.json").exists() else {"items": []}
 for it in agenda.get("items", []):
-    if it.get("done") or it.get("date") or it.get("plan") or it.get("kind") in ("Sprint", "Interview", "Prep"): continue
+    if it.get("done") or it.get("date") or it.get("plan") or it.get("kind") in ("Apply", "Sprint", "Interview", "Prep"): continue
     add(id="rem:" + re.sub(r"[^a-z0-9]+", "-", it.get("title", "").lower())[:60], rows=[], date=None, when="Anytime", kind="Reminder",
         title=it.get("title", ""), detail=it.get("detail", ""))
 
@@ -277,7 +282,7 @@ if _now:
     ondeck.append({"id": "holdsnow:" + "-".join(sorted(h["id"] for c in _now for h in c["held"])), "rows": [h["id"] for c in _now for h in c["held"]],
                    "date": None, "when": "Eligible now", "kind": "Prep", "count": sum(len(c["held"]) for c in _now),
                    "title": f"Held roles you can pursue now at {len(_now)} companies",
-                   "detail": ", ".join(c["company"] for c in _now) + " · see Roles → Holds"})
+                   "detail": ", ".join(c["company"] for c in _now) + " · see the Holds page"})
 for c in holds:
     if c["eligible"] not in ("now", "queue") and dd(c["eligible"]) <= T + datetime.timedelta(days=14):
         ondeck.append({"id": f"holdopen:{ckey_(c['company'])}:{c['eligible']}", "rows": [h["id"] for h in c["held"]],
@@ -287,7 +292,7 @@ for c in holds:
 # Items skipped from the dashboard and already applied (scripts/apply_dismissals.py keeps this file)
 _dis = json.loads((root / "plan/dismissed.json").read_text()) if (root / "plan/dismissed.json").exists() else {}
 ondeck[:] = [o for o in ondeck if o.get("id") not in _dis]
-KORDER = {"Interview": 0, "Outreach": 1, "Sprint": 2, "Follow-up": 3, "Prep": 4, "Reminder": 5}
+KORDER = {"Interview": 0, "Outreach": 1, "Apply": 2, "Sprint": 2, "Follow-up": 3, "Prep": 4, "Reminder": 5}
 ondeck.sort(key=lambda x: (x.get("date") is None, x.get("date") or "9999", KORDER.get(x.get("kind"), 9)))
 # Version: this copy's VERSION, and the newest VERSION on GitHub (the same source "update agentCV" uses). The page also
 # rechecks GitHub when it opens, if the host allows it. A failed check just leaves "latest" empty.
@@ -303,7 +308,28 @@ def _versions():
                 latest = r.read().decode().strip()[:20]
         except Exception: pass
     return {"current": cur, "latest": latest, "repo": repo, "checked": today if latest else ""}
-data = {"version": _versions(), "title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
+# Updates: findings from the newest "start the day" run (reports/day-<date>.json, written by the agent at the end of the run)
+_runs = sorted((root / "reports").glob("day-????-??-??.json"))
+updates = json.loads(_runs[-1].read_text(encoding="utf-8")) if _runs else None
+if updates: updates.pop("_note", None)
+# Cards marked "Do later" on an earlier run come back once, at the end of the next run's list (plan/updates-later.json)
+_lp = root / "plan" / "updates-later.json"
+if updates and _lp.exists():
+    _later = json.loads(_lp.read_text(encoding="utf-8"))
+    _sp = root / "plan" / "updates-shown.json"
+    _shown = json.loads(_sp.read_text()) if _sp.exists() else {}
+    _carry = [dict(v["item"], tone="act") for v in _later.values() if v.get("status") == "queued" and v.get("run", "") < updates["date"]
+              and not any(d > v.get("run", "") and d < updates["date"] and v["item"].get("title") in ts for d, ts in _shown.items())]
+    _have = {i.get("title") for i in updates.get("items", [])}
+    _carry = [c for c in _carry if c.get("title") not in _have]
+    if _carry:
+        updates["items"] = [i for i in updates.get("items", []) if i.get("tone") != "info"] + _carry + [i for i in updates.get("items", []) if i.get("tone") == "info"]
+        _shown[updates["date"]] = sorted(set(_shown.get(updates["date"], [])) | {c.get("title") for c in _carry})
+        _sp.write_text(json.dumps(_shown, indent=1, sort_keys=True) + "\n")
+# Step pages (Prepare, Apply, Follow-ups): kits, roles to build, follow-ups (scripts/apply_data.py)
+import apply_data
+work = apply_data.build(T)
+data = {"version": _versions(), "title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "work": work, "updates": updates, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
 (root / "dashboard").mkdir(exist_ok=True)
 (root / "dashboard/data.js").write_text("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 print(f"dashboard: {len(roles)} roles, {len(outreach)} outreach, {len(agencies)} agencies, {len(ondeck)} on deck, {today}")

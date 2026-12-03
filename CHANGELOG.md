@@ -6,6 +6,49 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
+## 0.9.7 (2026-12-03)
+### What's new
+- **Resumes that hold up in a live conversation**, inspired by [Rachel Neill](https://www.linkedin.com/in/rachel-neill-227aa526/)'s
+  essay "Resumes are polished fiction." Every tailored resume's changelog now ends with two checks:
+  - **Say it out loud:** every swapped phrase, the headline and the summary as a read-aloud checklist, with resume-speak
+    like "leverage" or "spearhead" flagged.
+  - **Stories behind the top bullets:** each bullet in your two most recent roles is matched to a story in your story
+    bank, or marked "No story yet."
+  Your agent recommends working through a missing story (the bullet that shows up in the most kits first) in your own
+  words. It's a recommendation, never a gate: nothing waits on it.
+- **References with dates**, also from Rachel Neill. `profile/references.md` (created the first time you name a
+  reference) lists each reference and when you last confirmed them. Before a final round, your agent flags anyone not confirmed in 60 days and gives you an outline for a
+  heads-up note (the role, what the team cares about, what to emphasize).
+- **Your dashboard now follows the work, step by step:** Overview | **1 Prepare › 2 Apply › 3 Follow-ups** | Roles,
+  Holds, Network, Resume, Bio.
+  - **Prepare CVs / Resumes:** each new kit's resume changes (with the reason for each), the read-aloud list, the
+    stories, and gaps to know. Approve it, ask for changes with a note, or choose Do not apply. Below that, roles still
+    waiting for a kit, with gaps pulled from your screening notes; older ones sit in a collapsed Backlog.
+  - **Apply:** kits in batches of 6 to 12, each with the posting link, files to upload, the salary answer and portal
+    tips. Mark as done, Push to a later batch, or Do not apply. Kits you haven't reviewed still show up, tagged "Not
+    reviewed," because review is recommended, never required.
+  - **Follow-ups:** everything waiting on a reply, grouped by due date, with "Ask for an outline." Not going to chase
+    an employer? **Dismiss** it (or "Dismiss all" for a group) and it stops coming back. Undo is right there.
+  - Prepare and Apply sort by priority: days left to apply (5 by default, and you can change it) with a head start for
+    better-fit roles. Or switch to oldest first.
+  - Your clicks are saved on the page, and your agent applies them to your records at "start the day" (or when you say
+    "done").
+- **Roles you can actually read.** Every role is now a collapsed card showing the employer, stage, fit, pay, place and
+  next step. Open one for the dates, the screening notes, and the history split into dated entries, newest first. A
+  search box (press `/`) finds any word across employers, roles, people and notes.
+- **Holds get their own page**, next to Roles: how many held roles are ready now, opening this week, opening later, or
+  waiting behind roles you've queued, then each employer's two slots.
+- **Contract roles are tagged** in Active conversations, so a part-time gig doesn't read like a full-time offer.
+- **Updates on the Overview.** After "start the day," the top of your dashboard shows what that run found: a tile per
+  step (inbox, LinkedIn, job boards, holds) and the findings that need a decision, with buttons to open a posting or
+  copy a request for your agent. Mark each one Done, or Do later to see it again after the next run.
+- **"Batch" replaces "sprint."** A batch is a group of roles on the Apply page; an apply plan is a per-platform list
+  (new ones are named `plan/apply-*.md`; your existing `plan/sprint-*.md` files keep working).
+
+### Steps for existing users
+None. Update as usual; your next "start the day" (or "done") republishes the dashboard with the new pages. Kits built
+before the update show on Prepare without the read-aloud list and stories; every new kit has them.
+
 ## 0.9.6 (2026-12-02)
 ### What's new
 - **Two ways to run it with Claude.** Plain **Claude** (the desktop app) is the simplest: it works the same on a Mac
