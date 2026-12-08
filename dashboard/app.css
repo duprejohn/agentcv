@@ -504,6 +504,9 @@ nav.tabs .navsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .ap .say label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .ap .say input{margin-top:3px}
 .ap .say .k{font-weight:600}
+.ap .rsec p.ckh{margin:10px 0 4px;font-size:13px}
+.ap .rsec ul.ck li{margin:0 0 4px}
+.ap .rsec ul.ck li.sub{margin-left:16px;color:var(--muted);font-size:13px}
 .ap .say .flag{color:var(--warn);font-weight:600}
 .ap .st li{display:grid;grid-template-columns:18px 1fr;gap:6px}
 .ap .st .dot{font-weight:700} .ap .st .y{color:var(--good)} .ap .st .n{color:var(--warn)}
@@ -601,3 +604,8 @@ nav.tabs .navsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 header .stamp{position:static;order:-1;width:100%;justify-content:flex-end;flex-wrap:wrap}
 header h1{padding-right:0}
 .ver::before{content:"\00B7";color:var(--muted)}
+/* Calendar buttons (scripts/calendar_links.py) */
+.calrow{margin-top:6px}
+.calbtn{display:inline-block;font:600 12px var(--sans);padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-decoration:none;white-space:nowrap}
+.calbtn:hover,.calbtn:focus-visible{color:var(--ink);border-color:var(--ink)}
+.calbtn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}

@@ -26,7 +26,11 @@ p.gap{{font-size:10{u};line-height:1;margin:0}}
 p.gap-sm{{font-size:5{u};line-height:1;margin:0}}"""
 # Browsers honor every margin (macOS ignores most), so tighten them to match the Mac layout and page count.
 BROWSER_CSS = ("@page{size:letter;margin:0.5in}body{line-height:1.2}h2{margin:0 0 2pt 0}p{margin:0 0 2pt 0}"
-               "p.emp{margin:2pt 0 0 0}p.role{margin:0}ul{margin:0;padding-left:30pt}li{margin:0}")
+               "p.emp{margin:2pt 0 0 0}p.role{margin:0}ul{margin:0;padding-left:30pt}li{margin:0}"
+               # no 1-2 word last lines in bullets (Chrome/Edge 117+), and never break a hyphenated word at its hyphen,
+               # which parsers read back as "cross- functional"
+               "li,p{text-wrap:pretty}.nw{white-space:nowrap}")
+HYPHENATED = re.compile(r"(?<![\w-])(\w+(?:-\w+)+)(?![\w-])")
 
 
 def use_browser():
@@ -139,9 +143,15 @@ def to_html(md, browser=False):
         elif is_item:
             if not in_list:
                 out.append("<ul>"); in_list = True
-            out.append(f"<li>{inline(line.lstrip()[2:])}</li>")
+            item = inline(line.lstrip()[2:])
+            if browser:
+                item = HYPHENATED.sub(r'<span class="nw">\1</span>', item)
+            out.append(f"<li>{item}</li>")
         else:
-            out.append(f"<p>{inline(line)}</p>")
+            para = inline(line)
+            if browser:
+                para = HYPHENATED.sub(r'<span class="nw">\1</span>', para)
+            out.append(f"<p>{para}</p>")
     if in_list:
         out.append("</ul>")
     css = CSS.format(u=u) + (BROWSER_CSS if browser else "")

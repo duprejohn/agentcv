@@ -5,6 +5,8 @@ const D = window.DATA || {};
 const TODAY = D.today || new Date().toISOString().slice(0, 10);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const calBtn = c => { const u = c && (c.on || c.add); if (!u || !/^https:\/\/calendar\.google\.com\//.test(u)) return "";
+  return `<a class="calbtn${c.on ? " on" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${c.on ? "See on calendar" : "Add reminder to calendar"} <span aria-hidden="true">↗</span><span class="sr"> (opens Google Calendar in a new tab)</span></a>`; };
 const allRoles = D.roles || [], agencies = D.agencies || [], ondeck = D.ondeck || [], outreach = D.outreach || [];
 const roles = allRoles.filter(r => r.track !== "contract");
 const contracts = allRoles.filter(r => r.track === "contract");
@@ -67,7 +69,7 @@ if ($("updates") && D.updates) {
       <div class="uhead"><span class="kind uk-${esc(it.tone || "act")}">${esc(it.kind)}</span><span class="utitle">${esc(it.title)}</span>${it.from && it.from !== U.date ? `<span class="ufrom">From ${esc(dayName(it.from))}</span>` : ""}${st ? `<span class="ubtns"><span class="ustate ${st.later ? "later" : "done"}">${st.later ? "Later · back next run" : st.by ? "Done in chat" : "Done"}</span><button type="button" class="udone" data-undo="${i}" aria-label="Undo: ${esc(it.title)}">Undo</button></span>` : it.tone !== "info" ? `<span class="ubtns"><button type="button" class="udone" data-later="${i}" aria-label="Do later: ${esc(it.title)}">Do later</button><button type="button" class="udone" data-done="${i}" aria-label="Done: ${esc(it.title)}">Done</button></span>` : ""}</div>
       ${it.detail ? `<div class="udetail">${esc(it.detail)}</div>` : ""}
       ${(it.links || []).length ? `<div class="ulinks">${it.links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
-      ${(it.ctas || []).length ? `<div class="uctas">${it.ctas.map((c, j) => cta(c, i, j)).join("")}<span class="ucopied" aria-live="polite"></span></div>` : ""}
+      ${(it.ctas || []).length || calBtn(it.cal) ? `<div class="uctas">${(it.ctas || []).map((c, j) => cta(c, i, j)).join("")}${calBtn(it.cal)}<span class="ucopied" aria-live="polite"></span></div>` : ""}
     </li>`;
   let gone = {}, coll = null, local = true;
   try { gone = JSON.parse(localStorage.getItem("updDone") || "{}"); } catch (e) {}
@@ -228,7 +230,7 @@ if ($("deck")) {
     const st = !it.date ? "" : it.date < TODAY ? "past" : it.date === TODAY ? "today" : "";
     const when = it.date ? `<b>${it.date === TODAY ? "Today" : dayName(it.date)}</b>${esc(it.when || "")}` : `<b>${esc(it.when || "Unscheduled")}</b>`;
     const ref = it.plan || it.ref;
-    return `<li class="${st}" data-id="${esc(it.id || "")}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}${it.id ? `<button type="button" class="skip" data-skip="${esc(it.id)}" aria-label="Skip: ${esc(it.title)}">Skip</button>` : ""}</div></li>`;
+    return `<li class="${st}" data-id="${esc(it.id || "")}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}${calBtn(it.cal) ? `<div class="calrow">${calBtn(it.cal)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}${it.id ? `<button type="button" class="skip" data-skip="${esc(it.id)}" aria-label="Skip: ${esc(it.title)}">Skip</button>` : ""}</div></li>`;
   };
   const draw = () => {
     const live = ondeck.filter(it => !(it.id && skipped[it.id]));
@@ -612,8 +614,10 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
     const stories = `<div class="rsec"><h4>3. Stories behind the top bullets <small>${v.stories.filter(s => s.story).length} of ${v.stories.length} have one · recommended, not required</small></h4><ul class="st">${v.stories.map(s => {
       const head = s.role !== last ? `<li class="rl">${esc(short(s.role))}</li>` : ""; last = s.role;
       return head + `<li><span class="dot ${s.story ? "y" : "n"}" aria-hidden="true">${s.story ? "✓" : "!"}</span><span>${esc(s.bullet)}<span class="s ${s.story ? "" : "n"}">${s.story ? "Story: " + esc(s.story) : "No story yet: be ready to talk it through"}</span></span></li>`; }).join("")}</ul></div>`;
-    if (!v.say.length && !v.stories.length) return changes + `<div class="rsec"><p class="note">Built before agentCV 0.9.7, so this kit has no read-aloud list or stories. Every new kit has them (or ask your agent to rebuild this kit's changelog).</p></div>`;
-    return changes + say + stories;
+    const ck = k.checks;
+    const checks = ck ? `<div class="rsec"><h4>4. Resume checks <small>${esc(ck.summary)} · recommendations, nothing changed</small></h4>${ck.groups.map(g => `<p class="ckh"><b>${esc(g.title)}</b></p><ul class="ck">${g.items.map(i => `<li${i.sub ? ' class="sub"' : ""}>${esc(i.t)}</li>`).join("")}</ul>`).join("")}</div>` : "";
+    if (!v.say.length && !v.stories.length) return changes + `<div class="rsec"><p class="note">Built before agentCV 0.9.7, so this kit has no read-aloud list or stories. Every new kit has them (or ask your agent to rebuild this kit's changelog).</p></div>` + checks;
+    return changes + say + stories + checks;
   };
   const reviewCard = (k, first) => {
     const s = pStat(k.id) === "changes" || pStat(k.id) === "approved" || pStat(k.id) === "notapplying" ? pStat(k.id) : "";
@@ -624,6 +628,7 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
       c.missing ? `<span class="chk bad">${pl(c.missing, "missing reason")}</span>` : `<span class="chk ok">every change has a reason</span>`,
       `<span class="chk ${nsaid >= v.say.length ? "ok" : "warn"}" data-saychip="${esc(k.id)}">read aloud ${nsaid}/${v.say.length}</span>`,
       c.nostory ? `<span class="chk warn">${pl(c.nostory, "bullet")} without a story</span>` : `<span class="chk ok">stories for all top bullets</span>`];
+    if (k.checks) checks.push(k.checks.look ? `<span class="chk warn">${pl(k.checks.look, "resume check")} to look at</span>` : `<span class="chk ok">resume checks clean</span>`);
     const link = safeLink(k.link);
     const form = changing === k.id ? `<div class="chgform"><label for="note-${esc(k.id)}">What should change? Your agent picks this up on the next sync.</label><textarea id="note-${esc(k.id)}"></textarea><div><button type="button" class="act punt" data-p-sendchg="${esc(k.id)}">Send to Claude</button><button type="button" class="pill" data-p-cancelchg="1">Cancel</button></div></div>` : "";
     const was = k.reviewed === "changes" ? `<span class="chk warn">changes requested${k.review_note ? ": " + esc(k.review_note) : ""}</span>` : "";
@@ -694,7 +699,7 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
       const lv = live(l), gone = l.filter(fuGone);
       const bulk = lv.length > 1 ? `<button type="button" class="act" data-fu-all="${gi}">Dismiss all ${lv.length}</button>` : "";
       return `<section><div class="fuhead"><h2>${esc(t)} <small class="meta">${lv.length}${l.length > lv.length ? ` · ${l.length - lv.length} dismissed` : ""}</small></h2>${bulk}</div><ul class="fu">${lv.map(r => { const link = safeLink(r.link);
-      return `<li><div class="fdue${r.due < todayISO ? " over" : ""}"><b>${fmtd(r.due)}</b>${r.silent != null ? `${r.silent}d since contact` : ""}</div><div><div class="co">${esc(r.company)} ${idTag(r)} <span class="tag">${esc(r.stage)}</span></div><div class="ro">${esc(r.role)}</div><div class="fnext">${esc(r.next)}</div><div class="btns"><button type="button" class="copy" data-ask="Outline a follow-up for ${esc(r.id)} (${esc(r.company)})">Ask for an outline</button>${link ? `<a class="pill" href="${esc(link)}" target="_blank" rel="noopener">Posting ↗<span class="sr"> (opens a new tab)</span></a>` : ""}<button type="button" class="act fdis" data-fu-dis="${esc(r.id)}">Dismiss<span class="sr"> follow-up for ${esc(r.company)}</span></button><span class="copied" aria-live="polite"></span></div></div></li>`; }).join("")}</ul>${gone.length ? `<details class="fugone"><summary>${gone.length} dismissed</summary><ul class="fu">${gone.map(r => `<li class="fgone"><div class="fdue"><span class="stamp2">dismissed</span></div><div><span class="co">${esc(r.company)}</span> <span class="ro">· ${esc(r.role)}</span></div><div><button type="button" class="act" data-fu-undo="${esc(r.id)}">Undo<span class="sr"> dismiss for ${esc(r.company)}</span></button></div></li>`).join("")}</ul></details>` : ""}</section>`; }).join("") || `<p class="note">No follow-ups due.</p>`;
+      return `<li><div class="fdue${r.due < todayISO ? " over" : ""}"><b>${fmtd(r.due)}</b>${r.silent != null ? `${r.silent}d since contact` : ""}</div><div><div class="co">${esc(r.company)} ${idTag(r)} <span class="tag">${esc(r.stage)}</span></div><div class="ro">${esc(r.role)}</div><div class="fnext">${esc(r.next)}</div><div class="btns"><button type="button" class="copy" data-ask="Outline a follow-up for ${esc(r.id)} (${esc(r.company)})">Ask for an outline</button>${link ? `<a class="pill" href="${esc(link)}" target="_blank" rel="noopener">Posting ↗<span class="sr"> (opens a new tab)</span></a>` : ""}${calBtn(r.cal)}<button type="button" class="act fdis" data-fu-dis="${esc(r.id)}">Dismiss<span class="sr"> follow-up for ${esc(r.company)}</span></button><span class="copied" aria-live="polite"></span></div></div></li>`; }).join("")}</ul>${gone.length ? `<details class="fugone"><summary>${gone.length} dismissed</summary><ul class="fu">${gone.map(r => `<li class="fgone"><div class="fdue"><span class="stamp2">dismissed</span></div><div><span class="co">${esc(r.company)}</span> <span class="ro">· ${esc(r.role)}</span></div><div><button type="button" class="act" data-fu-undo="${esc(r.id)}">Undo<span class="sr"> dismiss for ${esc(r.company)}</span></button></div></li>`).join("")}</ul></details>` : ""}</section>`; }).join("") || `<p class="note">No follow-ups due.</p>`;
     W._groups = groups;
   };
 

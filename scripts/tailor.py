@@ -2,7 +2,7 @@
 """Build a tailored resume.md (+ .docx) from profile/primary-resume.md and a JSON spec.
 
 Usage: python3 scripts/tailor.py applications/<dir>/spec.json [--changelog-only]
-Also writes changelog.md (Before / After / Reasoning) next to the spec for review. --changelog-only skips rebuilding the resume.
+Also writes changelog.md (Before / After / Reasoning, then Say it out loud, Stories and Resume checks) next to the spec for review. --changelog-only skips rebuilding the resume.
 
 Spec keys (all optional except headline/summary/skills):
   tagline    str            short descriptor shown next to the name ("# Name | Tagline")
@@ -263,6 +263,12 @@ def changelog(spec, folder):
                     "This table shows the changes as the spec would apply them today; check resume.md for the exact text that was sent.", ""]
     out += ["| Before | After | Reasoning |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in rows]
     out += say_it_out_loud(spec) + story_check(tailor(spec))
+    try:  # ATS and recruiter checks (parse round-trip, numbers, repetition, spelling, consistency, age signals); see resume_checks.py
+        import resume_checks
+        checks, notes = resume_checks.section(folder)
+        out += checks
+    except Exception as e:  # never let a check stop the changelog
+        out += ["", "## Resume checks", f"Couldn't run the checks ({type(e).__name__}: {e}). Run python3 scripts/resume_checks.py {folder.name} --write."]
     (folder / "changelog.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"wrote changelog.md: {len(rows)} changes, {missing} without a reason")
 

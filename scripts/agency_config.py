@@ -5,9 +5,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULTS = {
     "desk_title": "",                     # dashboard heading override; empty = "<first name>'s agentCV Dashboard" from the primary resume
     "desk_subtitle": "",                  # one line under it: target roles, location, pay floor
+    "work_block_start": "09:00",          # daily work block start (HH:MM); calendar reminders sit here on the due day
+    "timezone": "",                       # IANA name for calendar links, e.g. "America/Chicago"; empty = your calendar's zone
     "pay_floor_k": 0,                     # older pay floor ($K); companies/sweep-filters.txt [settings] pay floor wins
     "recent_employers": 0,                # resumes show this many most-recent employers in full; older ones use the
                                           # primary resume's "## Early Career" section when early="condensed". 0 = show all in full
+    "resume_checks": {                    # scripts/resume_checks.py thresholds (recommendations only)
+        "age_signal_years": 15,           # "N years of experience" and role start dates older than this get flagged
+        "quantified_target": 0.6,         # share of bullets that should carry a real number
+        "long_bullet_chars": 230,         # about 2 printed lines
+        "repeat_at": 4,                   # a verb used this many times is "overused"
+        "short_last_line_words": 2,       # a bullet whose last printed line has this many words or fewer gets flagged
+    },
     "search": {                           # older sweep filters, used only without companies/sweep-filters.txt
         "title": "",                      # filled in from profile/targets.md during setup, e.g. "account (manager|director)|customer success"
         "exclude": r"\bintern\b",        # titles to skip

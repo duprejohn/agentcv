@@ -6,6 +6,80 @@ Each release lists what changed and any steps for existing users. To update your
 "Steps for existing users" (data changes Claude should make, like adding a column to pipeline.csv).
 Before publishing: bump `VERSION`, add the entry here, run `python3 scripts/update.py manifest`, then push.
 
+## 0.9.8 (2026-12-08)
+### What's new
+- **Reminders on your calendar.** Connect Google Calendar and your agent puts the dates you can't miss on it: reply
+  deadlines, interviews (with prep time before), follow-ups you chose to make, start dates and contract renewals. Routine
+  items (check a lead, build a kit) stay on the dashboard.
+  - Each reminder is a 15-minute event at the start of your work block on the due day, titled `[Search] <Company> <id>:
+    <what to do>`, in one color, marked Free so booking links stay open, with your normal reminder.
+  - Your agent never adds other people to an event, since that would send them an invite.
+  - It keeps track of every reminder it makes. When a step is done or a date moves, it updates or removes that event
+    instead of adding another.
+- **Calendar buttons on the dashboard.** Every dated item (On deck, the decisions in Updates, and each Follow-up) shows
+  **See on calendar** when your agent already made the reminder, or **Add reminder to calendar**, which opens Google
+  Calendar with the event filled in for you to save. Reminders you save this way are picked up at the next "start the
+  day," so the button switches over and nothing is duplicated. No calendar connection is needed for the Add button.
+- **Change direction mid-search.** When your situation changes (say, a part-time role comes through and you want to stack
+  contract work instead of landing a full-time job), say "we're changing direction." Your agent:
+  1. **Asks three questions before touching anything:** what happens to the old search (finish what's already in
+     progress and stop new work / slow it down / pause it all), what to hunt for now (part-time roles, fractional
+     leadership, consulting projects), and what to do with the queue (archive but keep searchable / keep only the
+     best fits / show the list first).
+  2. **Cleans up to match your answers:** unsent roles move to passed with a clear "paused" reason (still findable in
+     Roles search), unsent kits go to the archive, finished apply plans are filed away, and your dashboard's Prepare
+     and Apply pages empty out. Interviews and applications already in progress are left alone.
+  3. **Points the daily search at the new target.** Saved LinkedIn searches switch to the new kind of work; the old ones
+     are kept but switched off so you can turn them back on. Job-board sweeps that only cover the old target pause.
+  4. **Remembers the decision,** so later sessions don't drift back to the old plan, and notes what would make you
+     revisit it.
+- **Offers and graceful exits.** Recruiting rounds now end well:
+  - **Offer in hand:** your agent pulls the terms from the offer email (role, hours, pay, conditions, reply-by date),
+    adds the deadline to your calendar, and gives you a checklist before you reply: a start date, anything to negotiate,
+    and any limits on outside work to check before you sign.
+  - **References, start to finish:** add each person with how they know you and what they can speak to, record when
+    each one confirms, and get an outline for a heads-up note tailored to the role. Each is marked as briefed for that
+    role, and thank-yous are logged after the checks.
+  - **Withdrawing:** an outline for a short, warm note that clearly withdraws, gives the interviewer their time back, and
+    leaves the door open, plus the pipeline update once it's sent.
+
+- **Resume checks on every kit** (inspired by running a commercial resume checker against a real resume). Each kit's
+  changelog now ends with six checks, and the Prepare page shows them as section 4 with a "resume checks to look at" chip:
+  1. **Parse round-trip:** reads the text back out of your resume PDF and Word file, the way an applicant-tracking
+     system would, and confirms every bullet, your contact details and your dates survive. It also flags the parts some
+     systems drop.
+  2. **Numbers:** how many bullets carry a real number. Bullets in your two latest roles without one become questions
+     for you. Your agent never makes up a number.
+  3. **Repetition:** overused verbs, and bullets that open with the same word.
+  4. **Spelling:** a built-in English word list plus your own list of names (`profile/spelling-allowlist.txt`), then a
+     second read by your agent for the mistakes spell checkers miss ("manger" for "manager", "lead" for "led").
+  5. **Consistency:** tense, bullet length, end punctuation, and bullets that end on a lonely 1–2 word line.
+  6. **Age signals:** "20 years of experience", old roles shown with dates, graduation years, a street address.
+  These are recommendations only: nothing blocks a kit, and nothing changes your resume. They work the same on Mac,
+  Windows and Linux, with nothing to install.
+
+- **Design research your agent can use.** `reference/resume-design.md` explains why your resume is a single column,
+  which design changes are safe (color, a header band, fonts) and which put parsing at risk (sidebars, icons, skill
+  bars, photos), with our own parse tests and sources. Ask your agent for a different look and it will walk you through
+  the tradeoffs first.
+
+### Fixes and lessons
+- **Tidier line breaks in resume PDFs on Windows and Linux.** Bullets no longer end with a single word alone on the
+  last line, and hyphenated words ("cross-functional") never split across lines, which some systems read back as
+  "cross- functional". On a Mac the PDF engine can't do this, so the resume checks list those bullets for you to trim.
+- LinkedIn drops the job-type filter (`f_JT`, contract or part-time) from saved search links, so contract searches now put
+  the signal in the keywords ("contract product owner", "part-time product manager", "interim", "fractional").
+
+- **Reads PDFs on any computer.** agentCV now includes a PDF reader (pypdf, free and open source), so checking what an
+  applicant-tracking system gets from your resume PDF works the same on Mac, Windows and Linux, with nothing to install.
+
+### Steps for existing users
+None for the Add buttons. For reminders your agent creates itself, connect Google Calendar in Claude's connector settings.
+Optional: set `work_block_start` (e.g. "09:30") and `timezone` (e.g. "America/Chicago") in `profile/config.json`; the
+defaults are 9:00 and your calendar's own time zone.
+Updating from 0.9.7: the updater brings the new scripts on the first run. Run "update agentCV" once more to get
+`reference/resume-design.md` and the bundled-code license files (the 0.9.7 updater doesn't know those folders yet).
+
 ## 0.9.7 (2026-12-03)
 ### What's new
 - **Resumes that hold up in a live conversation**, inspired by [Rachel Neill](https://www.linkedin.com/in/rachel-neill-227aa526/)'s

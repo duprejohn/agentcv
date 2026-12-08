@@ -20,8 +20,9 @@ import fnmatch, hashlib, io, json, pathlib, re, shutil, sys, tempfile, urllib.re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "scripts" / "manifest.json"
 PROJECT_FILES = ["AGENTS.md", "CLAUDE.md", "README.md", "LICENSE", "STARTER-PROMPT.md", ".gitignore", "VERSION", "CHANGELOG.md",
-                 "scripts/*.py", "scripts/*.swift", "scripts/manifest.json", "dashboard/*.html", "dashboard/app.css",
-                 "dashboard/app.js", "companies/agencies.md", "outreach/recruiter-templates.md"]
+                 "scripts/*.py", "scripts/*.swift", "scripts/vendor/*", "scripts/manifest.json", "dashboard/*.html", "dashboard/app.css",
+                 "dashboard/app.js", "companies/agencies.md", "outreach/recruiter-templates.md",
+                 "reference/*.md"]
 
 
 def is_project_file(rel):

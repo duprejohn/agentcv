@@ -69,6 +69,23 @@ def _review(txt):
             stories.append({"role": role, "bullet": line[2:], "story": re.sub(r"\s*\(.*?\)\s*$", "", st.group(1)) if st else ""})
     return {"say": say, "stories": stories}
 
+def _checks(txt):
+    """The "## Resume checks" section of changelog.md (scripts/resume_checks.py), for the Prepare page. None if absent."""
+    sec = _section(txt, "Resume checks")
+    if not sec.strip(): return None
+    m = re.search(r"\*\*Checks:\*\*\s*(.+)", sec)
+    summary = re.sub(r"\s*·\s*\*\*\d+ to look at\*\*", "", m.group(1)) if m else ""
+    look = re.search(r"\*\*(\d+) to look at\*\*", sec)
+    groups, cur = [], None
+    for line in sec.splitlines():
+        if line.startswith("### "):
+            cur = {"title": line[4:].strip(), "items": []}; groups.append(cur); continue
+        if cur is None or not line.strip(): continue
+        sub = line.startswith("  ")
+        text = re.sub(r"^\s*-\s*(\[ \]\s*)?", "", line).replace("**", "").replace("`", "").strip("_ ")
+        if text: cur["items"].append({"t": text, "sub": sub})
+    return {"summary": summary, "look": int(look.group(1)) if look else 0, "groups": groups}
+
 def _gaps_from_notes(notes):
     sents = re.split(r"(?<=\.)\s+", notes or "")
     exp = [re.sub(r"^\s*Gaps?:\s*", "", x) for x in sents if re.match(r"\s*Gaps?:", x)]
@@ -105,7 +122,7 @@ def build(today=None):
                          "link": link, "salary": _bold(sal.group(1)) if sal else "", "gaps": _bold(gaps.group(1)) if gaps else _gaps_from_notes(p["notes"]),
                          "files": files, "kit": str(d.relative_to(ROOT)), "found": p["date_found"][:10],
                          "age": max(0, _days(p["date_found"], today)), "pushes": int(pushes.get(pid, 0)),
-                         "changes": _changes(log) if log else None, "review": _review(log) if log else {"say": [], "stories": []},
+                         "changes": _changes(log) if log else None, "checks": _checks(log) if log else None, "review": _review(log) if log else {"say": [], "stories": []},
                          "reviewed": rv.get("status", ""), "review_note": rv.get("note", "")})
     have = {k["id"] for k in kits}
     on_hold = {d.name[:3] for d in (up / "on-hold").glob("[0-9][0-9][0-9]-*")} if (up / "on-hold").exists() else set()

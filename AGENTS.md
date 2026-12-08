@@ -126,6 +126,35 @@ one stopped. Go one phase at a time, and get the user's OK before moving on.
   "Stories behind the top bullets". If top bullets say **No story yet**, recommend working through one (the bullet in
   the most kits) in the user's own words, and add it under `## Story bank` in `profile/candidate-profile.md` (create the
   heading if it's missing). Never hold up a review or an application on it.
+- **Resume checks (recommendations, never a gate):** tailor.py ends every changelog with **Resume checks**
+  (`scripts/resume_checks.py`; runs the same on macOS, Windows and Linux with no installs). Keep it that way: never
+  swap in an operating-system spell checker or PDF reader (macOS NSSpellChecker or PDFKit, hunspell, Windows APIs). Use
+  the bundled word list and `scripts/pdf_text.py`, then your own read (Agent review below):
+  1. **Parse round-trip:** the text read back out of resume.pdf (bundled pypdf) and resume.docx still holds every bullet,
+     plus contact fields, dates, and the headline line or extra sections that some systems drop.
+  2. **Numbers:** share of bullets with a real number. Bullets in the two latest roles without one become questions for
+     the user. **Never invent a number.** A figure the user confirms goes into `profile/` first, then the primary resume.
+  3. **Repetition:** overused verbs and bullets opening with the same verb.
+  4. **Spelling:** the bundled SCOWL word list plus `profile/spelling-allowlist.txt`.
+  5. **Bullet consistency:** tense, length, end punctuation, spaced hyphens, and bullets whose last printed line in
+     resume.pdf holds only 1–2 words (fix by trimming or adding a few of the user's own words, never new facts).
+  6. **Age signals:** "20 years of experience", old roles with dates, graduation years, street address.
+
+  Thresholds are in `profile/config.json` under `resume_checks`. Rerun a kit with
+  `python3 scripts/resume_checks.py <kit folder> --write`.
+- **Design requests:** when the user asks for a different look (two columns, sidebar, icons, photo, fonts, a designed
+  or one-page resume), read `reference/resume-design.md` first. Explain the parsing tradeoff, then build what they choose.
+- **Agent review (your pass, after every kit build):** read the kit's resume.md (and cover letter) for what a word list
+  can't catch:
+  - real-word errors ("manger" for "manager", "lead" for "led", "form" for "from");
+  - grammar and tense slips;
+  - brand and product names in the wrong case.
+
+  Replace the line under `### Agent review` in changelog.md with one bullet per finding (`word → suggestion (where)`), or
+  "No issues found." Report only: never rewrite a bullet. Any fix goes through spec.json so it shows in the changelog.
+  For a name flagged by the spell check, ask the user to confirm the spelling, then add it to
+  `profile/spelling-allowlist.txt`. Never use an OS spell checker or OS PDF tools for these checks; they must work on
+  every platform.
 - **Folder lifecycle:** `applications/1-upcoming/<platform>/` (built, not sent; folders by platform: `greenhouse/`,
   `ashby/`, `lever/`, `wheel-of-pain/`, plus `on-hold/`) → when the user says "done", move to
   `applications/2-submitted/<YYYY-MM-DD>/` → passed or closed postings go to `applications/3-archive/`.
@@ -188,6 +217,8 @@ one stopped. Go one phase at a time, and get the user's OK before moving on.
 ## Daily format
 The user runs a fixed morning block defined in `plan/daily-format.md`: Brief → Apply (max 12) → Follow-ups → one rotating
 front (Mon agencies, Tue contract/consulting, Wed LinkedIn, Thu network, Fri review + new ground) → Triage → Close.
+The block starts at `work_block_start` in `profile/config.json` (default 09:00). When the user moves it, update that
+setting and the times in `plan/daily-format.md` together.
 - **"start the day"** ("start my morning" still works): run the day's intake first, then give today's card. This intake
   is the agent's prep work, so it doesn't break the block's "no sourcing" rule; keep the update short. Skip any step whose
   tools or files aren't set up.
@@ -209,11 +240,15 @@ front (Mon agencies, Tue contract/consulting, Wed LinkedIn, Thu network, Fri rev
      `python3 scripts/apply_filter_edits.py <json>` (it only edits companies/sweep-filters.txt, only allowed sections),
      then delete the applied documents from the collection. Also do this when the user says "apply my edits".
   6. **Holds:** `python3 scripts/holds.py --apply`.
+  6b. **Calendar** (only with a calendar connector; see "Calendar reminders"): add reminders for new hard dates, and
+     search the calendar for "[Search]" events the user saved from the dashboard's buttons; add those to
+     `plan/calendar-events.json` so the button switches to "See on calendar" and nothing is duplicated.
   7. **Today's card** from `plan/<date>.md` (create it if missing): a short "New since yesterday" section (replies, new
      leads, holds now eligible or opening this week) above what's due, what's ready, and the day's front. Also write
      `reports/day-<date>.json` for the dashboard's **Updates**: `{"date", "stats": [{label, value, unit, detail}],
-     "items": [{title, detail, tone: "act" | "info", ctas: [{label, href} or {label, ask}]}]}` (stats = one tile per
-     intake step; items = what this run found; "act" items are decisions for the user). When the user approves an
+     "items": [{title, detail, tone: "act" | "info", ctas: [{label, href} or {label, ask}], rows, due}]}` (stats = one tile per
+     intake step; items = what this run found; "act" items are decisions for the user; give dated ones `rows`
+     (pipeline ids) and `due` (ISO date) so they get a calendar button). When the user approves an
      Updates card's action and you carry it out, mark it Done: set doc `upd_<date>_<item index>` in the `dismissed`
      collection to `{id, title, kind: "Update", followup: false, later: false, run: <date>, at, by: "agent"}`.
      Rebuild and republish the dashboard.
@@ -228,6 +263,41 @@ front (Mon agencies, Tue contract/consulting, Wed LinkedIn, Thu network, Fri rev
   fit 4–5 → pay → oldest). Fit 4–5 = full tailored kit; fit 3 = quick kit (reuse the nearest spec with JD keyword swaps
   and a short cover letter). Triage is only for saying *no*.
 - **Fridays:** full sweep (`scripts/sweep.py` + `board-checks.md`) and a weekly review.
+
+## Change direction
+When the user's situation changes mid-search (a part-time role comes through and they want to stack contract work
+instead of a full-time job, a move, a career pivot), they say "we're changing direction." Then:
+1. **Ask three questions before touching anything** (one at a time or as one multiple-choice set):
+   - **The old search:** finish what's already in progress and stop new work / slow it down / pause it all.
+   - **The new target:** e.g. part-time roles, fractional leadership, consulting projects, a different field or city.
+   - **The queue** (shortlisted and sourced roles, unsent kits): archive but keep searchable / keep only the best fits /
+     show me the list first.
+2. **Clean up to match the answers.** Never touch roles past "applied" (live applications and interviews stay as they
+   are). Unsent roles → `passed` with a clear next_action like "Paused: changed direction <date>" (still findable in
+   Roles search); unsent kits → `applications/3-archive/`; finished apply plans → `plan/archive/`; refresh
+   `plan/next-actions.json`. The dashboard's Prepare and Apply pages empty out on the next rebuild.
+3. **Point the daily search at the new target.** In `companies/linkedin-searches.txt`, add searches for the new kind of
+   work and comment out (`# off: `) the old ones so they can be switched back on. Pause board sweeps that only cover the
+   old target (sweep-filters.txt title words). New leads get the right `track` (`contract` for contract, fractional or
+   consulting work).
+4. **Record the decision** in `profile/targets.md` (a dated "Direction" note: what changed, what's paused, what would make
+   the user revisit it), log it in log.md, and follow it in later sessions without drifting back.
+
+## Calendar reminders
+With a calendar connector (e.g. Google Calendar), put the **hard-dated essentials** on the user's primary calendar so
+nothing is missed: reply deadlines, interviews (plus a prep block before), follow-ups the user chose to make, start
+dates, contract renewals. Routine items (verify a lead, build a kit) stay on the dashboard.
+- Title `[Search] <Company> <id>: <action>`; one color; 15 minutes at `work_block_start` (profile/config.json) on the due
+  day (interviews at their real time); availability **Free** so booking links stay open; default reminders.
+  Description: what to do + the pipeline row. Keep it minimal: no pay details, contact info or private notes.
+- **Never add attendees:** that sends an invite, which is a message on the user's behalf.
+- Track every event in `plan/calendar-events.json`: `{"events": [{key: "<row>_<step>_<date>", row, event_id, title,
+  start: "YYYY-MM-DDTHH:MM", link}]}` (create the file on first use). When a step is done or a date moves, update or
+  delete that event and its entry (or mark it `"deleted": true`); never add a duplicate.
+- **Dashboard buttons** (`scripts/calendar_links.py`, no connector needed): every dated item (On deck, Updates "act"
+  cards with `rows` and `due`, Follow-ups) shows **See on calendar** when calendar-events.json has its reminder (same
+  row and date), else **Add reminder to calendar** (a prefilled Google Calendar link at `work_block_start`, in the
+  `timezone` setting or the calendar's own zone). Saved ones are picked up in "start the day" step 6b.
 
 ## Inbox status check
 "check my inbox" (also step 1 of "start the day"), when the agent has the user's email connected (e.g. a Gmail
@@ -279,7 +349,18 @@ Inspired by Mariia Bubley (https://www.linkedin.com/in/mariia-bubley-02b681b6/).
   Create it from the template the first time the user names a reference or a final round is booked (a table: Name,
   Relationship, Can speak to, Last confirmed, Briefed for). Before any final round, flag references not confirmed in 60
   days and give the user an outline for a heads-up note to each (role, what the team cares about, 2–3 things to
-  emphasize, timing). Log briefs and thank-yous there.
+  emphasize, timing). Log briefs and thank-yous there. When a reference confirms, update Last confirmed; when the
+  user sends the heads-up, mark them **Briefed for** that role; after reference checks, outline a thank-you to each and
+  log it.
+- **Offer in hand:** pull the terms from the offer email or letter (role, hours, pay, conditions such as background or
+  reference checks, reply-by date), add them to the role file, set the pipeline stage to `offer`, and put the reply-by
+  date on the calendar. Then give the user a checklist before they reply: a start date that works, anything worth
+  negotiating (benchmark against their targets and notes), and any limits on outside work (non-compete, moonlighting,
+  conflict-of-interest clauses) to check against their other roles and contract work before signing. The user decides
+  and replies; outline the reply on request.
+- **Withdrawing:** when the user drops out of a process, outline a short, warm note (who it's to, that they're
+  withdrawing, thanks for the interviewer's time, a door left open; no long explanation and nothing private). After it's
+  sent: stage `withdrawn`, a log.md line, and remove any calendar reminders for that role.
 - Mock interviews: the agent asks one question at a time, waits, then gives honest feedback.
 - If an employer sets a take-home or timed exercise and says not to use AI, the agent helps with general prep only,
   never with the exercise itself.
@@ -377,7 +458,8 @@ pipeline.csv, outreach.csv, agencies.csv, companies/sweep-filters.txt or `plan/n
 | `profile/primary-resume.md` | The primary resume every tailored version is built from |
 | `profile/application-answers.md` | Copy/paste cheat sheet for application forms |
 | `profile/linkedin-update.md` | LinkedIn copy built from the primary resume (headline, About, experience, skills) |
-| `profile/config.json` | Script settings: dashboard title override, `dashboard_url` (the private Claude page), how many employers to show in full (older copies: sweep filters) |
+| `reference/resume-design.md` | Resume design research and sources: what's safe for parsing, what helps readers, how to test a layout |
+| `profile/config.json` | Script settings: dashboard title override, `dashboard_url` (the private Claude page), how many employers to show in full, `work_block_start` and `timezone` (calendar reminders), `resume_checks` thresholds (older copies: sweep filters) |
 | `profile/materials/` | Source resume, LinkedIn export, old cover letters |
 | `pipeline.csv` | One row per opportunity; the source of truth for status. `track` = `full-time` or `contract` |
 | `roles/<company>-<role>.md` | Job description, fit analysis, keyword map, status for one opening |
@@ -399,6 +481,7 @@ pipeline.csv, outreach.csv, agencies.csv, companies/sweep-filters.txt or `plan/n
 | `backlog.md` | Pinned future work |
 | `board-checks.md` | Boards that block scripts; the user checks these by hand |
 | `log.md` | Dated activity log (newest first) |
+| `plan/calendar-events.json` | Calendar reminders the agent made (row, date, event id, link); drives the dashboard's calendar buttons (created on first use) |
 | `profile/references.md` | References with last-confirmed dates and briefing log (created on first use) |
 | `profile/house-rules.md` | The user's own standing rules (never overwritten by updates) |
 | `VERSION`, `CHANGELOG.md`, `scripts/update.py`, `scripts/manifest.json` | Version, release notes and the updater |

@@ -7,7 +7,7 @@ Shared as a free resource, no catch.*
 1. **Install Claude.** Get the [Claude desktop app](https://claude.com/download) (needs a paid plan on your personal account), and sign in.
    Use plain Claude (simplest, any computer) or its **Code** tab, Claude Code (full power, customizable); see the
    [full setup guide](#full-setup-guide) to choose.
-2. **[Download agentCV 0.9.7 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.7/agentcv-0.9.7.zip)** and
+2. **[Download agentCV 0.9.8 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.8/agentcv-0.9.8.zip)** and
    unzip it. Start a new chat (or a Code tab session) and give Claude the `agentcv` folder.
 3. **Paste this prompt into Claude:**
 
@@ -49,7 +49,7 @@ real use. This is that system with the personal data taken out, shared so other 
     work in its own section; and a two-per-company Holds view showing when each held role becomes eligible.
   - **Network:** agencies and outreach, by stage.
   - **Resume and Bio:** your primary resume and every bio, rendered with copy buttons for forms.
-- **Scripts** do the repetitive work (Python 3, standard library only):
+- **Scripts** do the repetitive work (Python 3, standard library only; the PDF reader and word list they need are bundled in `scripts/vendor/`):
 
 | Script | What it does |
 |---|---|
@@ -57,6 +57,8 @@ real use. This is that system with the personal data taken out, shared so other 
 | `scripts/build_docx.py <file.md>` | ATS-friendly Word file: single column, real bullets, no tables or text boxes |
 | `scripts/make_pdf.py <file.md>` | Matching PDF on Mac, Windows or Linux |
 | `scripts/doc_pdf.py <file.md>` | Readable PDF of a prep sheet or study guide (tables, lists, quotes) on Mac, Windows or Linux |
+| `scripts/resume_checks.py <kit folder>` | Checks each tailored resume the way an applicant-tracking system and a recruiter would: parse round-trip of the PDF and Word file, bullets with numbers, repeated words, spelling, consistency (including bullets that end on a lonely 1–2 word line) and age signals. Recommendations only; tailor.py runs it for you |
+| `scripts/pdf_text.py <file.pdf>` | Reads the text back out of any PDF, on any computer (bundled pypdf) |
 | `scripts/workday_resume.py <spec.json>` | A Workday-friendly variant (one block per position, no tagline) plus a paste sheet for fixing autofill by hand |
 | `scripts/sweep.py` | Scans public Greenhouse, Lever, Ashby and Workday job boards (`companies/ats-boards.json`) for new matching roles, using the plain-text filters in `companies/sweep-filters.txt` (title words, locations, real workplace type, posting age, pay floor, reposts) |
 | `scripts/linkedin_jobs.py` | Reads your saved LinkedIn searches cheaply (one short line per job) and filters out anything seen before, already in the pipeline, or off target |
@@ -88,7 +90,7 @@ The app's layout changes from time to time. If a step doesn't match what you see
 [help center](https://support.claude.com) has the current guides.
 
 ### 2. Get your copy of agentCV
-1. **[Download agentCV 0.9.7 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.7/agentcv-0.9.7.zip)**: the
+1. **[Download agentCV 0.9.8 (zip)](https://github.com/duprejohn/agentcv/releases/download/v0.9.8/agentcv-0.9.8.zip)**: the
    current release. Unzip it; you get an `agentcv` folder.
 2. Put the `agentcv` folder somewhere private, like your Documents folder. (Updates come through Claude later, so you
    only download once.)
@@ -139,13 +141,17 @@ less tested than Claude; please report what works and what doesn't in GitHub Iss
   - **Linux:** install Chromium or Chrome (`sudo apt install chromium`), or LibreOffice (`sudo apt install libreoffice`).
     Also install `fonts-liberation`, an Arial-compatible font, so page counts match.
   - **Anywhere:** if no renderer is found, open the .docx in Word or Google Docs and save as PDF.
+  - **Reading PDFs back** (the resume checks) needs nothing on any system: a PDF reader is bundled.
 
 ## Make it yours
 - **`companies/sweep-filters.txt`** is your search in plain words: target titles to keep and drop, OK locations, where
   hybrid or on-site is fine, companies to skip, the pay floor and how fresh a posting must be. Edit it by hand, ask
   Claude, or use the dashboard's Search criteria panel.
 - **`companies/linkedin-searches.txt`** lists the LinkedIn searches Claude reads each morning.
-- **`profile/config.json`** holds a dashboard title override and how many recent employers to show in full on a resume.
+- **`profile/config.json`** holds a dashboard title override, how many recent employers to show in full on a resume,
+  your work-block start time and time zone (for calendar reminders), and the resume-check thresholds.
+- **Want a different resume look?** Ask Claude. It reads `reference/resume-design.md` (what helps readers, what breaks
+  applicant-tracking systems, with sources and our parse tests) and walks you through the tradeoffs before building it.
 - **`companies/ats-boards.json`** starts empty. After asking what you're looking for, Claude finds the public job boards
   for your target employers and adds them, so the sweep only scans companies you care about.
 - **Standing rules:** when you tell Claude "always do X" or "never say Y", it saves the rule in `profile/house-rules.md`, so every

@@ -329,6 +329,18 @@ if updates and _lp.exists():
 # Step pages (Prepare, Apply, Follow-ups): kits, roles to build, follow-ups (scripts/apply_data.py)
 import apply_data
 work = apply_data.build(T)
+# Calendar buttons (scripts/calendar_links.py): "See on calendar" for reminders the agent made, else "Add reminder to calendar"
+try:
+    import calendar_links as _cl
+    for o in ondeck:
+        o["cal"] = _cl.cal(o.get("rows"), o.get("date"), o.get("title", ""), T)
+    for f in work.get("followups", []):
+        f["cal"] = _cl.cal([f["id"]], f.get("due"), f"{f['company']} {f['id']}: follow up", T)
+    for it in (updates or {}).get("items", []):
+        if it.get("tone") != "info":
+            it["cal"] = _cl.cal(it.get("rows"), it.get("due"), it.get("title", ""), T)
+except Exception as e:  # a calendar problem never stops the dashboard
+    print(f"calendar buttons skipped ({type(e).__name__}: {e})")
 data = {"version": _versions(), "title": desk_title(), "subtitle": cfg.get("desk_subtitle", ""), "today": today, "work": work, "updates": updates, "search": search, "holds": holds, "hot": hot, "agfresh": agfresh, "roles": roles, "agencies": agencies, "ondeck": ondeck, "outreach": outreach, "flow": flow, "bios": bios, "intake": intake, "resume": resume}
 (root / "dashboard").mkdir(exist_ok=True)
 (root / "dashboard/data.js").write_text("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
