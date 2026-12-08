@@ -33,10 +33,21 @@ real use. This is that system with the personal data taken out, shared so other 
   - Every resume claim comes from your profile. Claude rewords and reorders, and never invents.
   - Claude rates your fit honestly, even when it's awkward.
   - You always enter passwords, codes, uploads and the final Submit yourself.
+- **Tailored resumes you can stand behind.** Each application gets its own resume and cover letter, plus a changelog of
+  every change from your primary resume, a read-aloud list, and **resume checks**. The checks read your PDF and Word file
+  back the way an applicant-tracking system would, then look at numbers, repetition, spelling, consistency and age
+  signals. They're recommendations only, and they work on any computer with nothing to install.
 - **A daily rhythm** (`plan/daily-format.md`): a 3-hour morning block of Brief → Apply (up to 12) → Follow-ups → one
   rotating front (agencies, contract work, LinkedIn, networking, weekly review) → Triage → Close. Say
   "start the day" and "done for today", and Claude keeps the cards and the log. "Start the day" first checks your
-  inbox for replies, reads your LinkedIn searches, sweeps the job boards and refreshes your holds, then hands you the card.
+  inbox for replies, reads your LinkedIn searches, sweeps the job boards, refreshes your holds and puts new hard dates
+  on your calendar, then hands you the card.
+- **Interviews through offers.** Prep sheets and debriefs for every round, references tracked from first ask to
+  thank-you, an offer checklist (terms, reply-by date, start date, what to negotiate, limits on outside work) and an
+  outline for a gracious withdrawal when a process isn't right.
+- **Change direction any time.** Say "we're changing direction" (say, to stack contract work after a part-time role
+  comes through). Claude asks three questions, archives unsent work without touching live interviews, and points the
+  daily search at the new target.
 - **A pipeline** (`pipeline.csv`) is the single source of truth, from `sourced` through `offer`.
 - **A dashboard doubles as your project tracker.** Claude refreshes it after every change. In Claude it's a private
   page only you can see, opened right inside the Claude app (with other agents, open `dashboard/index.html` in a
@@ -45,8 +56,13 @@ real use. This is that system with the personal data taken out, shared so other 
     your callback rate, a field report (found → applied → screened → active), active conversations that move along
     checkpoints (screen → hiring manager → panel → offer), an "On deck" agenda built fresh from every lead's status
     (with a Skip button), and agency progress.
-  - **Roles:** every opportunity in filterable tables, with fit score, pay, location, next step and due date; contract
-    work in its own section; and a two-per-company Holds view showing when each held role becomes eligible.
+  - **Prepare, Apply, Follow-ups:** the three daily steps. Review each tailored kit (its changes, read-aloud list and
+    resume checks) and approve it, apply in batches, then work through follow-ups as they come due.
+  - **Calendar buttons:** every dated item has **Add reminder to calendar** (a prefilled Google Calendar event) or
+    **See on calendar** once the reminder exists.
+  - **Roles and Holds:** every opportunity as a searchable card, with fit score, pay, location, next step and due
+    date (contract work in its own section), and a Holds page showing when each role held under the two-per-company
+    rule becomes eligible.
   - **Network:** agencies and outreach, by stage.
   - **Resume and Bio:** your primary resume and every bio, rendered with copy buttons for forms.
 - **Scripts** do the repetitive work (Python 3, standard library only; the PDF reader and word list they need are bundled in `scripts/vendor/`):
@@ -103,6 +119,9 @@ The app's layout changes from time to time. If a step doesn't match what you see
 2. Claude asks before it runs a command or changes a file. Read each request: it should only touch this folder.
    Don't point it at your whole home folder or anything with financial documents.
 3. Claude reads `AGENTS.md`, the agency's operating manual, from the folder.
+4. **Optional connectors** (in Claude's settings): **Gmail** lets Claude check for replies to your applications
+   (it reads subjects and snippets only and never sends email for you), and **Google Calendar** lets it put interviews and
+   deadlines on your calendar (it never invites anyone). Everything else works without them.
 
 ### 4. Paste the starter prompt
 Copy this into Claude and send it (it's also in [`STARTER-PROMPT.md`](STARTER-PROMPT.md)):
@@ -191,7 +210,8 @@ interviews/             prep sheets, debriefs, answer bank
 outreach/               drafted messages, recruiter templates
 plan/                   daily format, daily cards, apply queue, apply plans
 dashboard/              open index.html in a browser
-scripts/                the tools above
+scripts/                the tools above (scripts/vendor/: bundled PDF reader and word list)
+reference/              research your agent reads on request, e.g. resume design
 log.md  backlog.md  board-checks.md  outreach.csv  agencies.csv  rtr.csv
 ```
 
