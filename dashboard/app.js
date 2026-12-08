@@ -317,8 +317,8 @@ const cardHTML = (r, ts, open) => {
     ${snippet(r, ts)}</summary>
     <div class="rbody">
       <dl class="rfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}${r.link && /^https:\/\//.test(r.link) ? `<div><dt>Posting</dt><dd><a href="${esc(r.link)}" target="_blank" rel="noopener">Open<span class="sr"> (opens a new tab)</span></a></dd></div>` : ""}</dl>
-      ${n.about ? `<h4>Screening notes</h4><p class="rabout">${mark(n.about, ts)}</p>` : ""}
-      ${n.log.length ? `<h4>History <small>newest first · ${n.log.length}</small></h4><ol class="rlog">${n.log.map(x => `<li><time>${esc(shortDate(x.d))}</time><span>${mark(x.t, ts)}</span></li>`).join("")}</ol>` : ""}
+      ${n.about ? `<h3>Screening notes</h3><p class="rabout">${mark(n.about, ts)}</p>` : ""}
+      ${n.log.length ? `<h3>History <small>newest first · ${n.log.length}</small></h3><ol class="rlog">${n.log.map(x => `<li><time>${esc(shortDate(x.d))}</time><span>${mark(x.t, ts)}</span></li>`).join("")}</ol>` : ""}
     </div></details>`;
 };
 if ($("rows")) {
@@ -608,14 +608,14 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
   const reviewPacket = k => {
     const c = k.changes, v = k.review || {say: [], stories: []}, said = st.said[k.id] || {};
     const nsaid = v.say.filter((_, i) => said[i]).length;
-    const changes = c ? `<div class="rsec"><h4>1. What changed <small>${pl(c.items.length, "change")} from the primary resume</small></h4><ul>${c.items.map(i => `<li><b>${esc(short(i.what))}</b>${i.now ? `: “${esc(i.now)}”` : ""}<span class="why">${esc(i.why)}</span></li>`).join("")}</ul></div>` : "";
-    const say = `<div class="rsec"><h4>2. Say it out loud <small>${nsaid} of ${v.say.length} read</small></h4><ul class="say">${v.say.map((s, i) => `<li><label><input type="checkbox" data-say="${esc(k.id)}:${i}"${said[i] ? " checked" : ""}><span><span class="k">${esc(s.k)}:</span> ${esc(s.v)}${s.flag ? ` <span class="flag">resume-speak</span>` : ""}</span></label></li>`).join("")}</ul></div>`;
+    const changes = c ? `<div class="rsec"><h3>1. What changed <small>${pl(c.items.length, "change")} from the primary resume</small></h3><ul>${c.items.map(i => `<li><b>${esc(short(i.what))}</b>${i.now ? `: “${esc(i.now)}”` : ""}<span class="why">${esc(i.why)}</span></li>`).join("")}</ul></div>` : "";
+    const say = `<div class="rsec"><h3>2. Say it out loud <small>${nsaid} of ${v.say.length} read</small></h3><ul class="say">${v.say.map((s, i) => `<li><label><input type="checkbox" data-say="${esc(k.id)}:${i}"${said[i] ? " checked" : ""}><span><span class="k">${esc(s.k)}:</span> ${esc(s.v)}${s.flag ? ` <span class="flag">resume-speak</span>` : ""}</span></label></li>`).join("")}</ul></div>`;
     let last = "";
-    const stories = `<div class="rsec"><h4>3. Stories behind the top bullets <small>${v.stories.filter(s => s.story).length} of ${v.stories.length} have one · recommended, not required</small></h4><ul class="st">${v.stories.map(s => {
+    const stories = `<div class="rsec"><h3>3. Stories behind the top bullets <small>${v.stories.filter(s => s.story).length} of ${v.stories.length} have one · recommended, not required</small></h3><ul class="st">${v.stories.map(s => {
       const head = s.role !== last ? `<li class="rl">${esc(short(s.role))}</li>` : ""; last = s.role;
       return head + `<li><span class="dot ${s.story ? "y" : "n"}" aria-hidden="true">${s.story ? "✓" : "!"}</span><span>${esc(s.bullet)}<span class="s ${s.story ? "" : "n"}">${s.story ? "Story: " + esc(s.story) : "No story yet: be ready to talk it through"}</span></span></li>`; }).join("")}</ul></div>`;
     const ck = k.checks;
-    const checks = ck ? `<div class="rsec"><h4>4. Resume checks <small>${esc(ck.summary)} · recommendations, nothing changed</small></h4>${ck.groups.map(g => `<p class="ckh"><b>${esc(g.title)}</b></p><ul class="ck">${g.items.map(i => `<li${i.sub ? ' class="sub"' : ""}>${esc(i.t)}</li>`).join("")}</ul>`).join("")}</div>` : "";
+    const checks = ck ? `<div class="rsec"><h3>4. Resume checks <small>${esc(ck.summary)} · recommendations, nothing changed</small></h3>${ck.groups.map(g => `<p class="ckh"><b>${esc(g.title)}</b></p><ul class="ck">${g.items.map(i => `<li${i.sub ? ' class="sub"' : ""}>${esc(i.t)}</li>`).join("")}</ul>`).join("")}</div>` : "";
     if (!v.say.length && !v.stories.length) return changes + `<div class="rsec"><p class="note">Built before agentCV 0.9.7, so this kit has no read-aloud list or stories. Every new kit has them (or ask your agent to rebuild this kit's changelog).</p></div>` + checks;
     return changes + say + stories + checks;
   };

@@ -495,8 +495,8 @@ nav.tabs .navsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .ap details.rvw{grid-column:2/-1;font-size:13px}
 .ap details.rvw>summary{cursor:pointer;color:var(--accent);font-weight:600}
 .ap .rsec{margin:10px 0 0;padding:12px 14px;background:var(--ground);border:1px solid var(--line);border-radius:6px}
-.ap .rsec h4{margin:0 0 8px;font:600 13px var(--sans)}
-.ap .rsec h4 small{font-weight:400;color:var(--muted);margin-left:6px}
+.ap .rsec h3{margin:0 0 8px;font:600 13px var(--sans)}
+.ap .rsec h3 small{font-weight:400;color:var(--muted);margin-left:6px}
 .ap .rsec ul{margin:0;padding:0 0 0 18px}
 .ap .rsec li{margin:0 0 7px;line-height:1.4}
 .ap .rsec li .why{display:block;color:var(--muted)}
@@ -553,8 +553,8 @@ nav.tabs .navsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .rsnip{font-size:13px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--line)}
 .rcard mark{background:var(--warn-soft);color:var(--ink);border-radius:2px;padding:0 1px}
 .rbody{padding:0 14px 14px;border-top:1px solid var(--line)}
-.rbody h4{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
-.rbody h4 small{text-transform:none;letter-spacing:0;font-weight:400}
+.rbody h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.rbody h3 small{text-transform:none;letter-spacing:0;font-weight:400}
 .rfacts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0}
 .rfacts dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .rfacts dd{margin:0;font-size:14px}
@@ -609,3 +609,4 @@ header h1{padding-right:0}
 .calbtn{display:inline-block;font:600 12px var(--sans);padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-decoration:none;white-space:nowrap}
 .calbtn:hover,.calbtn:focus-visible{color:var(--ink);border-color:var(--ink)}
 .calbtn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.tablewrap:focus-visible,.flowwrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
